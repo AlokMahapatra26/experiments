@@ -5,3 +5,4 @@ Personal monorepo for prototypes, tools, and side projects. Each project lives i
 ## Projects
 
 - `gym-management-app/` — Gym management app
+
