@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TripInquiryForm from '../../components/TripInquiryForm';
+import { PACKAGES } from '../../data/koraput';
+
+export function getStaticPaths() {
+  return PACKAGES.map((pkg) => ({
+    params: { slug: pkg.slug },
+    props: { pkg },
+  }));
+}
+
+const { pkg } = Astro.props;
+---
+
+<BaseLayout title={`${pkg.title} (${pkg.duration}) — Koraput Trails`} description={pkg.subtitle}>
+  <article class="max-w-6xl mx-auto px-4 sm:px-6 py-10 md:py-14">
+    <a href="/packages" class="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-ink mb-6">
+      ← Back to all packages
+    </a>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <!-- Left: Itinerary & Details -->
+      <div class="lg:col-span-7 space-y-8">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-sand-dark border border-border-warm text-xs font-semibold text-forest mb-3">
+            {pkg.duration}
+          </span>
+          <h1 class="font-serif text-4xl sm:text-5xl text-ink mb-3">{pkg.title}</h1>
+          <p class="text-base text-ink-muted leading-relaxed">{pkg.subtitle}</p>
+        </div>
+
+        <div class="rounded-2xl overflow-hidden border border-border-warm aspect-[16/9] bg-sand-dark">
+          <img src={pkg.image} alt={pkg.title} class="w-full h-full object-cover" />
+        </div>
+
+        <!-- Day-by-Day Itinerary with Stop Photos -->
+        <div>
+          <h2 class="font-serif text-3xl text-ink mb-6">Day-by-Day Itinerary</h2>
+          <div class="divide-y divide-border-warm border-t border-border-warm">
+            {pkg.itinerary.map((item) => (
+              <div class="py-7 space-y-4">
+                <div>
+                  <span class="text-xs font-semibold uppercase tracking-widest text-terracotta">{item.day}</span>
+                  <h3 class="font-serif text-2xl sm:text-3xl text-ink mt-1">{item.title}</h3>
+                  <p class="text-sm text-ink-muted mt-1">{item.details}</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 pt-1">
+                  {item.stops.map((stop) => (
+                    <figure class="group">
+                      <div class="aspect-[4/3] rounded-xl overflow-hidden bg-sand-dark border border-border-warm/80">
+                        <img
+                          src={stop.image}
+                          alt={stop.label}
+                          loading="lazy"
+                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        />
+                      </div>
+                      <figcaption class="mt-1.5 text-[11px] font-medium text-ink-muted truncate">
+                        {stop.label}
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <!-- Inclusions & Exclusions -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div class="p-5 rounded-2xl bg-white border border-border-warm">
+            <h3 class="font-serif text-2xl text-forest mb-3">What’s Included</h3>
+            <ul class="space-y-2 text-sm text-ink-muted">
+              {pkg.inclusions.map((inc) => (
+                <li class="flex items-start gap-2">
+                  <span class="text-forest font-bold mt-0.5">✓</span>
+                  <span>{inc}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div class="p-5 rounded-2xl bg-white border border-border-warm">
+            <h3 class="font-serif text-2xl text-ink mb-3">Not Included</h3>
+            <ul class="space-y-2 text-sm text-ink-muted">
+              {pkg.exclusions.map((exc) => (
+                <li class="flex items-start gap-2">
+                  <span class="text-terracotta font-bold mt-0.5">–</span>
+                  <span>{exc}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Sticky Booking Inquiry -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+        <div class="p-5 rounded-2xl bg-forest text-white flex items-center justify-between">
+          <div>
+            <p class="text-xs text-sand/75 uppercase tracking-wider">Package Starts At</p>
+            <p class="text-2xl font-bold">
+              ₹{pkg.startingPrice.toLocaleString('en-IN')}
+              <span class="text-xs font-normal text-sand/80"> / person</span>
+            </p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-white/15">Stay + Cab + Host</span>
+        </div>
+
+        <TripInquiryForm client:load defaultPackage={`${pkg.title} (${pkg.duration})`} compact={true} />
+      </aside>
+    </div>
+  </article>
+</BaseLayout>
+

@@ -1,0 +1,205 @@
+---
+const SPOTS = [
+  {
+    id: 'koraput',
+    name: 'Koraput Town & Sabara Srikhetra',
+    query: 'Koraput, Odisha',
+    zoom: 11,
+    tag: 'Base Camp · Tribal Museum',
+    distance: '0 km · Hub',
+    drive: 'Station Pickup & Homestay',
+    description:
+      'Starting point for pickups, homestays, Coffee Garden, Pine Forests, Sabara Srikhetra, and Koraput Tribal Museum.',
+  },
+  {
+    id: 'deomali',
+    name: 'Deomali, Talamali & Kaliamali',
+    query: 'Deomali Peak, Odisha',
+    zoom: 11,
+    tag: 'Day 1 · Sunrise Peaks',
+    distance: '45 km NE',
+    drive: '~1 hr 20 min ride',
+    description:
+      'Day 1 highlights covering Deomali, Talamali, Kaliamali hilltops, and Koraput Coffee Garden.',
+  },
+  {
+    id: 'duduma',
+    name: 'Rani Duduma & Duduma',
+    query: 'Rani Duduma Waterfall, Koraput, Odisha',
+    zoom: 11,
+    tag: 'Day 2 · Waterfalls & Temples',
+    distance: '65 – 75 km SW',
+    drive: '~1.5 – 2 hr ride',
+    description:
+      'Day 2 waterfalls alongside Hanuman Vatika, Sai Temple, and Kantabausani Temple.',
+  },
+  {
+    id: 'gupteswar',
+    name: 'Gupteshwar Temple',
+    query: 'Gupteswar Cave, Koraput, Odisha',
+    zoom: 11,
+    tag: 'Day 2 / 3 · Sacred Caves',
+    distance: '95 km W',
+    drive: '~2 hr forest ride',
+    description:
+      'Sacred limestone cave shrine surrounded by dense forests along the Sabari river.',
+  },
+  {
+    id: 'araku',
+    name: 'Araku Valley & Borra Caves',
+    query: 'Araku Valley, Andhra Pradesh',
+    zoom: 11,
+    tag: 'Day 3 · 4D/3N Circuit',
+    distance: '115 km SE',
+    drive: '~3 hr scenic drive',
+    description:
+      'Day 3 highlights on the 4-day circuit featuring Araku Valley views and Borra Caves.',
+  },
+  {
+    id: 'chitrakote',
+    name: 'Tirathgarh & Chitrakote',
+    query: 'Chitrakote Waterfall, Chhattisgarh',
+    zoom: 11,
+    tag: 'Day 4 · 4D/3N Circuit',
+    distance: '150 km W',
+    drive: '~3.5 hr drive',
+    description:
+      'Day 4 finale covering Tirathgarh Waterfall and Chitrakote Waterfall before station drop.',
+  },
+];
+
+const initialMapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(SPOTS[0].query)}&t=&z=${SPOTS[0].zoom}&ie=UTF8&iwloc=&output=embed`;
+---
+
+<section id="map" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+    <!-- Left: Toned Google Maps Canvas -->
+    <div class="lg:col-span-7">
+      <div class="rounded-3xl overflow-hidden border border-border-warm/80 bg-sand-dark shadow-xs">
+        <iframe
+          id="gmap-iframe"
+          title="Google Map of Koraput, Odisha"
+          src={initialMapSrc}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          class="w-full aspect-[4/3] lg:aspect-[1/1] border-0 block saturate-[0.88] contrast-[0.98]"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </div>
+
+    <!-- Right: Editorial Trail Index (No Boxed Cards) -->
+    <div class="lg:col-span-5 space-y-6">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-terracotta mb-2">
+          Where Is Koraput?
+        </p>
+        <h2 class="font-serif text-4xl sm:text-5xl text-ink leading-tight mb-3">
+          Tucked high in the Eastern Ghats
+        </h2>
+        <p class="text-sm sm:text-base text-ink-muted leading-relaxed">
+          Select a stop to explore distances and routes from Koraput Town.
+        </p>
+      </div>
+
+      <!-- Minimal Interactive Accordion List -->
+      <div class="divide-y divide-border-warm border-y border-border-warm">
+        {SPOTS.map((spot, idx) => {
+          const isFirst = idx === 0;
+          return (
+            <div class="spot-row py-3.5" data-spot-row={spot.id}>
+              <button
+                type="button"
+                data-map-spot={spot.id}
+                aria-expanded={isFirst ? 'true' : 'false'}
+                class="w-full flex items-center justify-between gap-4 text-left group cursor-pointer focus:outline-none"
+              >
+                <div class="flex items-center gap-3">
+                  <span
+                    class={`spot-dot w-1.5 h-1.5 rounded-full transition-colors ${
+                      isFirst ? 'bg-terracotta' : 'bg-border-warm group-hover:bg-ink-muted'
+                    }`}
+                  />
+                  <span
+                    class={`spot-title font-serif text-2xl transition-colors ${
+                      isFirst ? 'text-ink' : 'text-ink-muted group-hover:text-ink'
+                    }`}
+                  >
+                    {spot.name}
+                  </span>
+                </div>
+                <span class="text-xs font-medium text-ink-muted shrink-0">
+                  {spot.distance}
+                </span>
+              </button>
+
+              <div class={`spot-details pl-4.5 overflow-hidden transition-all ${isFirst ? 'mt-2' : 'hidden'}`}>
+                <p class="text-sm text-ink-muted leading-relaxed mb-2">
+                  {spot.description}
+                </p>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium text-forest">{spot.drive} · {spot.tag}</span>
+                  <a href="/plan-trip" class="font-semibold text-terracotta hover:underline">
+                    Include →
+                  </a>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script define:vars={{ SPOTS }}>
+  function initTrailMap() {
+    const buttons = document.querySelectorAll('[data-map-spot]');
+    const rows = document.querySelectorAll('[data-spot-row]');
+    const iframe = document.getElementById('gmap-iframe');
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-map-spot');
+        const spot = SPOTS.find((s) => s.id === id);
+        if (!spot) return;
+
+        rows.forEach((row) => {
+          const isMatch = row.getAttribute('data-spot-row') === id;
+          const rowBtn = row.querySelector('[data-map-spot]');
+          const dot = row.querySelector('.spot-dot');
+          const title = row.querySelector('.spot-title');
+          const details = row.querySelector('.spot-details');
+
+          rowBtn?.setAttribute('aria-expanded', isMatch ? 'true' : 'false');
+
+          if (isMatch) {
+            dot?.classList.remove('bg-border-warm');
+            dot?.classList.add('bg-terracotta');
+            title?.classList.remove('text-ink-muted');
+            title?.classList.add('text-ink');
+            details?.classList.remove('hidden');
+            details?.classList.add('mt-2');
+          } else {
+            dot?.classList.add('bg-border-warm');
+            dot?.classList.remove('bg-terracotta');
+            title?.classList.add('text-ink-muted');
+            title?.classList.remove('text-ink');
+            details?.classList.add('hidden');
+            details?.classList.remove('mt-2');
+          }
+        });
+
+        if (iframe) {
+          iframe.setAttribute(
+            'src',
+            `https://maps.google.com/maps?q=${encodeURIComponent(spot.query)}&t=&z=${spot.zoom}&ie=UTF8&iwloc=&output=embed`
+          );
+        }
+      });
+    });
+  }
+
+  initTrailMap();
+  document.addEventListener('astro:page-load', initTrailMap);
+</script>

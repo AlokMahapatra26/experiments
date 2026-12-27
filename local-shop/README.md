@@ -60,3 +60,4 @@ npx wrangler deploy -c wrangler.<slug>.jsonc
 - Never hand-write `interface Env`; run `npm run cf-typegen` (`wrangler types`) after editing `wrangler.jsonc`.
 - Never commit `.dev.vars` or `wrangler.*.jsonc` (both are gitignored).
 - Admin product uploads are compressed to WebP client-side in `public/admin-upload.js` before hitting `POST /admin/products`.
+

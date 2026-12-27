@@ -1,0 +1,70 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KoraputTrailMap from '../components/KoraputTrailMap.astro';
+import { DESTINATIONS } from '../data/koraput';
+---
+
+<BaseLayout
+  title="Places to Visit — Koraput Trails"
+  description="Explore Deomali Peak, Duduma Waterfall, Upper Kolab Reservoir, and Gupteswar Caves with local Koraput hosts."
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 md:pt-16 pb-10">
+    <div class="max-w-2xl mb-10">
+      <p class="text-xs font-semibold uppercase tracking-widest text-terracotta mb-2">The Highlands of Odisha</p>
+      <h1 class="font-serif text-4xl sm:text-5xl text-ink mb-4">Places We Cover</h1>
+      <p class="text-base text-ink-muted leading-relaxed">
+        Misty peaks, waterfalls, coffee estates, and limestone caves across Koraput.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {DESTINATIONS.map((place, idx) => (
+        <div
+          class={`relative overflow-hidden aspect-[3/4] border border-border-warm bg-sand-dark group ${
+            idx % 2 === 0 ? 'rounded-t-full rounded-b-2xl' : 'rounded-2xl lg:mt-6'
+          }`}
+        >
+          <img
+            src={place.image}
+            alt={place.name}
+            loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 text-white">
+            <p class="text-[11px] uppercase tracking-wider text-white/80">{place.tag}</p>
+            <h2 class="font-serif text-2xl">{place.name}</h2>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <KoraputTrailMap />
+
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+    <div class="bg-white border border-border-warm rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div>
+        <h2 class="font-serif text-2xl sm:text-3xl text-ink mb-1">Ready to explore the highlands?</h2>
+        <p class="text-sm text-ink-muted">
+          Pick a curated package or request a custom circuit.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a
+          href="/packages"
+          class="px-5 py-3 rounded-full border border-border-warm text-sm font-semibold text-ink hover:border-ink transition-colors"
+        >
+          Browse Packages
+        </a>
+        <a
+          href="/plan-trip"
+          class="px-5 py-3 rounded-full bg-terracotta text-white text-sm font-semibold hover:bg-terracotta-hover transition-colors"
+        >
+          Plan My Trip
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+

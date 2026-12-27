@@ -1,0 +1,305 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import KoraputTrailMap from '../components/KoraputTrailMap.astro';
+import { BRAND, PACKAGES, ROUTES, SERVICES, TESTIMONIALS } from '../data/koraput';
+---
+
+<BaseLayout>
+  <!-- Full-Bleed Centered Hero with Smooth Fade -->
+  <section class="relative w-full overflow-hidden">
+    <!-- Full-section background image -->
+    <img
+      src="/images/koraput-hills.jpg"
+      alt="Green mountain ridges and blue skies of Koraput, Odisha"
+      class="absolute inset-0 w-full h-full object-cover object-[50%_58%]"
+    />
+
+    <!-- Soft centered fade into warm sand background -->
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 bg-gradient-to-b from-sand/75 via-sand/55 to-sand"
+    ></div>
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(250,248,244,0.82)_0%,rgba(250,248,244,0.35)_55%,transparent_100%)]"
+    ></div>
+
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 pt-20 pb-24 md:pt-28 md:pb-32 text-center">
+      <div class="space-y-6">
+        <h1 class="font-serif text-5xl sm:text-6xl lg:text-[4.5rem] leading-[1.03] text-ink">
+          Experience Koraput <span class="italic text-forest">without</span> the planning stress.
+        </h1>
+
+        <p class="text-base sm:text-lg text-ink-muted leading-relaxed max-w-xl mx-auto">
+          Verified stays, private AC cabs, and a local coordinator — all in one transparent package.
+        </p>
+
+        <!-- Minimal Travel-From Search Pill -->
+        <div class="max-w-lg mx-auto pt-2 space-y-3">
+          <form
+            id="hero-route-form"
+            class="flex items-center bg-white/95 backdrop-blur-md border border-border-warm rounded-full p-1.5 shadow-sm focus-within:border-forest transition-colors"
+          >
+            <input
+              id="hero-origin-input"
+              type="text"
+              placeholder="Traveling from? (e.g. Vizag, Bhubaneswar, Hyderabad)"
+              autocomplete="off"
+              class="flex-1 min-w-0 bg-transparent px-4 py-2 text-sm text-ink placeholder:text-ink-muted/75 focus:outline-none"
+            />
+            <button
+              type="submit"
+              class="px-5 py-2.5 rounded-full bg-forest text-white text-xs sm:text-sm font-semibold hover:bg-forest-light transition-colors shrink-0 cursor-pointer"
+            >
+              How to Reach
+            </button>
+          </form>
+
+          <p class="text-xs text-ink-muted">
+            Popular:
+            {['Visakhapatnam', 'Bhubaneswar', 'Hyderabad', 'Kolkata', 'Raipur'].map((city, i) => (
+              <>
+                {i > 0 && ' · '}
+                <button
+                  type="button"
+                  data-hero-city={city}
+                  class="hover:text-ink underline underline-offset-2 decoration-border-warm hover:decoration-ink transition-colors cursor-pointer"
+                >
+                  {city}
+                </button>
+              </>
+            ))}
+          </p>
+
+          <!-- Progressive Route Result (hidden until searched) -->
+          <div
+            id="hero-route-result"
+            class="hidden bg-white/95 backdrop-blur-md border border-border-warm rounded-2xl p-4 sm:p-5 text-left shadow-sm space-y-2"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span id="hero-route-title" class="text-sm font-semibold text-ink"></span>
+              <span id="hero-route-meta" class="text-xs font-medium text-forest"></span>
+            </div>
+            <p id="hero-route-summary" class="text-xs sm:text-sm text-ink-muted leading-relaxed"></p>
+            <div class="pt-2 border-t border-border-warm flex items-center justify-between text-xs">
+              <span id="hero-route-mode" class="font-semibold uppercase tracking-wider text-terracotta"></span>
+              <div class="flex items-center gap-4">
+                <a
+                  id="hero-route-gmap"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-medium text-ink-muted hover:text-ink transition-colors"
+                >
+                  Google Maps ↗
+                </a>
+                <a href="/plan-trip" class="font-semibold text-forest hover:underline">
+                  Arrange Pickup →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-5 pt-2 text-sm">
+          <a
+            href="/packages"
+            class="font-semibold text-ink hover:text-forest underline underline-offset-4 transition-colors"
+          >
+            Explore Packages →
+          </a>
+          <a
+            href={`https://wa.me/${BRAND.whatsappNumber}?text=${encodeURIComponent('Hi! I want to plan a trip to Koraput.')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-ink-muted hover:text-ink transition-colors"
+          >
+            Chat on WhatsApp
+          </a>
+        </div>
+
+        <div class="pt-6 border-t border-border-warm/80 grid grid-cols-3 gap-6 max-w-lg mx-auto">
+          <div>
+            <p class="font-serif text-2xl sm:text-3xl text-ink">₹15/km</p>
+            <p class="text-xs text-ink-muted">Scooty & Bike Rides</p>
+          </div>
+          <div>
+            <p class="font-serif text-2xl sm:text-3xl text-ink">24×7</p>
+            <p class="text-xs text-ink-muted">Hotels & Pick-Drop</p>
+          </div>
+          <div>
+            <p class="font-serif text-2xl sm:text-3xl text-ink">AC Cars</p>
+            <p class="text-xs text-ink-muted">Private Cab Facility</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Tour Packages (Editorial Photographic Panels) -->
+  <section data-reveal class="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-terracotta mb-2">Curated Itineraries</p>
+        <h2 class="font-serif text-4xl sm:text-5xl text-ink">All-Inclusive Koraput Packages</h2>
+      </div>
+      <a href="/packages" class="text-sm font-medium text-forest hover:underline underline-offset-4 shrink-0">
+        View all packages →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+      {PACKAGES.map((pkg) => (
+        <a
+          href={`/packages/${pkg.slug}`}
+          class="group relative block aspect-[4/5] rounded-2xl overflow-hidden bg-sand-dark"
+        >
+          <img
+            src={pkg.image}
+            alt={pkg.title}
+            loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+          />
+          <div
+            aria-hidden="true"
+            class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/30 to-transparent"
+          ></div>
+
+          <div class="absolute inset-x-0 bottom-0 p-6 sm:p-7 text-white flex flex-col justify-end">
+            <p class="text-[11px] uppercase tracking-[0.18em] text-sand/80 font-medium mb-1.5">
+              {pkg.duration}
+            </p>
+            <h3 class="font-serif text-3xl leading-tight text-white mb-2">
+              {pkg.title}
+            </h3>
+            <p class="text-sm text-sand/80 leading-relaxed line-clamp-2 mb-5">
+              {pkg.subtitle}
+            </p>
+
+            <div class="pt-4 border-t border-white/20 flex items-center justify-between text-sm">
+              <span class="font-semibold text-white">
+                From ₹{pkg.startingPrice.toLocaleString('en-IN')}
+                <span class="text-xs font-normal text-sand/70"> / person</span>
+              </span>
+              <span class="text-xs font-medium tracking-wide text-sand group-hover:translate-x-1 transition-transform">
+                Explore →
+              </span>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <!-- Clean Editorial Services Strip (Scooty, Cars, 24x7 Hotels) -->
+    <div class="mt-14 pt-10 border-t border-border-warm grid grid-cols-1 md:grid-cols-3 gap-8">
+      {SERVICES.map((svc) => (
+        <div class="space-y-1.5">
+          <span class="text-xs font-semibold uppercase tracking-widest text-terracotta">{svc.tag}</span>
+          <h3 class="font-serif text-2xl text-ink">{svc.title}</h3>
+          <p class="text-sm text-ink-muted leading-relaxed">{svc.description}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Interactive Organic Koraput Map -->
+  <KoraputTrailMap />
+
+  <!-- Guest Reviews -->
+  <section data-reveal class="pt-12 pb-20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <p class="text-xs font-semibold uppercase tracking-widest text-terracotta mb-2">Traveler Notes</p>
+      <h2 class="font-serif text-4xl text-ink mb-10">Hosted Over 150+ Koraput Trips</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {TESTIMONIALS.map((t) => (
+          <blockquote class="p-6 rounded-2xl bg-sand border border-border-warm flex flex-col justify-between">
+            <p class="text-sm text-ink leading-relaxed mb-5">“{t.quote}”</p>
+            <footer class="pt-3 border-t border-border-warm">
+              <p class="text-sm font-semibold text-ink">{t.author}</p>
+              <p class="text-xs text-ink-muted">{t.trip}</p>
+            </footer>
+          </blockquote>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner to /plan-trip -->
+  <section data-reveal class="max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-8">
+    <div class="bg-sand-dark/90 backdrop-blur-md border border-border-warm rounded-2xl p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-sm">
+      <div class="max-w-xl">
+        <p class="text-xs font-semibold uppercase tracking-widest text-terracotta mb-2">Plan Your Dates</p>
+        <h2 class="font-serif text-3xl sm:text-4xl text-ink mb-2">Ready for a custom Koraput quote?</h2>
+        <p class="text-sm sm:text-base text-ink-muted">
+          Explore our <a href="/stays" class="underline hover:text-ink">stays</a> and <a href="/places" class="underline hover:text-ink">destinations</a>, or request a quote on WhatsApp.
+        </p>
+      </div>
+      <a
+        href="/plan-trip"
+        class="shrink-0 px-7 py-3.5 rounded-full bg-terracotta text-white text-sm font-semibold hover:bg-terracotta-hover transition-colors"
+      >
+        Plan My Trip →
+      </a>
+    </div>
+  </section>
+
+  <script define:vars={{ ROUTES }}>
+    function initHeroRouteSearch() {
+      const form = document.getElementById('hero-route-form');
+      const input = document.getElementById('hero-origin-input');
+      const resultBox = document.getElementById('hero-route-result');
+      const titleEl = document.getElementById('hero-route-title');
+      const metaEl = document.getElementById('hero-route-meta');
+      const summaryEl = document.getElementById('hero-route-summary');
+      const modeEl = document.getElementById('hero-route-mode');
+      const gmapEl = document.getElementById('hero-route-gmap');
+      const cityBtns = document.querySelectorAll('[data-hero-city]');
+
+      function showRoute(raw) {
+        const q = (raw || '').trim();
+        if (!q || !resultBox) return;
+        const lower = q.toLowerCase();
+        const match = ROUTES.find((r) => r.keys.some((k) => lower.includes(k) || k.includes(lower)));
+
+        if (match) {
+          if (titleEl) titleEl.textContent = `From ${match.city}`;
+          if (metaEl) metaEl.textContent = `${match.distance} · ${match.duration}`;
+          if (summaryEl) summaryEl.textContent = match.summary;
+          if (modeEl) modeEl.textContent = match.bestWay;
+        } else {
+          if (titleEl) titleEl.textContent = `From ${q}`;
+          if (metaEl) metaEl.textContent = 'Via Visakhapatnam (VTZ) or Koraput Jn.';
+          if (summaryEl) {
+            summaryEl.textContent = `Fly or take a train from ${q} to Visakhapatnam (215 km) or Jagdalpur (110 km) — our private cab picks you up to Koraput.`;
+          }
+          if (modeEl) modeEl.textContent = 'Flight / Train + Private Cab';
+        }
+
+        if (gmapEl) {
+          gmapEl.setAttribute(
+            'href',
+            `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(q)}&destination=Koraput,Odisha`
+          );
+        }
+
+        resultBox.classList.remove('hidden');
+      }
+
+      form?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        showRoute(input?.value);
+      });
+
+      cityBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const city = btn.getAttribute('data-hero-city') || '';
+          if (input) input.value = city;
+          showRoute(city);
+        });
+      });
+    }
+
+    initHeroRouteSearch();
+    document.addEventListener('astro:page-load', initHeroRouteSearch);
+  </script>
+</BaseLayout>

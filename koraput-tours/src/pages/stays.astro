@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PARTNER_STAYS } from '../data/koraput';
+---
+
+<BaseLayout
+  title="Partner Stays — Koraput Trails"
+  description="Handpicked hill resorts, coffee estate homestays, and lakeside camps across Koraput and Pottangi."
+>
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-16">
+    <div class="max-w-2xl mb-12">
+      <p class="text-xs font-semibold uppercase tracking-widest text-terracotta mb-2">Handpicked Hospitality</p>
+      <h1 class="font-serif text-4xl sm:text-5xl text-ink mb-4">Where You Will Stay</h1>
+      <p class="text-base text-ink-muted leading-relaxed">
+        Trusted resorts, coffee estate homestays, and lakeside camps across Koraput & Pottangi.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+      {PARTNER_STAYS.map((stay) => (
+        <article class="group relative aspect-[4/5] rounded-2xl overflow-hidden bg-sand-dark">
+          <img
+            src={stay.image}
+            alt={stay.name}
+            loading="lazy"
+            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+          />
+          <div
+            aria-hidden="true"
+            class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 to-transparent"
+          ></div>
+          <div class="absolute inset-x-0 bottom-0 p-6 text-white">
+            <p class="text-[11px] uppercase tracking-[0.18em] text-sand/80 font-medium mb-1">
+              {stay.tier} · {stay.location}
+            </p>
+            <h2 class="font-serif text-3xl text-white mb-2">{stay.name}</h2>
+            <p class="text-sm text-sand/80 leading-relaxed">{stay.description}</p>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="mt-14 bg-white border border-border-warm rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div>
+        <h2 class="font-serif text-2xl sm:text-3xl text-ink mb-1">Not sure which stay fits your group?</h2>
+        <p class="text-sm text-ink-muted">
+          Share your dates and stay preference for room photos on WhatsApp.
+        </p>
+      </div>
+      <a
+        href="/plan-trip"
+        class="shrink-0 px-6 py-3 rounded-full bg-forest text-white text-sm font-semibold hover:bg-forest-light transition-colors"
+      >
+        Plan My Stay
+      </a>
+    </div>
+  </section>
+</BaseLayout>
+
