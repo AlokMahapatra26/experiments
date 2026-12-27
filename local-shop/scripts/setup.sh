@@ -111,3 +111,4 @@ echo ""
 echo "=== Done! ${SHOP_NAME} is live. ==="
 echo "Admin panel: <your-workers-dev-url>/admin"
 echo "Config saved at: local-shop/${CONFIG_FILE}"
+
