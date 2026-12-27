@@ -27,6 +27,7 @@ export function renderLayout(opts: LayoutOptions) {
     <link rel="stylesheet" href="/styles.css" />
     <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
     ${showCart ? html`<script src="/cart.js" defer></script>` : ''}
+    ${hideHeader ? html`<script src="/admin-upload.js" defer></script>` : ''}
   </head>
   <body class="${hideHeader ? 'admin-body' : 'store-body'}">
     ${hideHeader

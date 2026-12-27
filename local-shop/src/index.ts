@@ -201,9 +201,15 @@ app.post('/p/:slug/reviews', async (c) => {
   return c.redirect(`/p/${slug}?reviewed=1#reviews`);
 });
 
-// Stream product images from R2
+// Stream product images from R2 with Cloudflare Edge Cache API
 app.get('/images/:key', async (c) => {
   const key = c.req.param('key');
+  const cache = caches.default;
+  const cached = await cache.match(c.req.raw);
+  if (cached) {
+    return cached;
+  }
+
   const object = await c.env.IMAGES.get(key);
   if (!object || !object.body) {
     return c.text('Image not found', 404);
@@ -214,7 +220,9 @@ app.get('/images/:key', async (c) => {
   headers.set('etag', object.httpEtag);
   headers.set('cache-control', 'public, max-age=31536000, immutable');
 
-  return new Response(object.body, { headers });
+  const response = new Response(object.body, { headers });
+  c.executionCtx.waitUntil(cache.put(c.req.raw, response.clone()));
+  return response;
 });
 
 // Create order + return WhatsApp URL

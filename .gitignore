@@ -11,6 +11,7 @@ Thumbs.db
 .env.*
 .dev.vars
 .dev.vars.*
+wrangler.*.jsonc
 !.env.example
 !.dev.vars.example
 
