@@ -1,0 +1,57 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Node / JS / TS
+node_modules/
+dist/
+build/
+.svelte-kit/
+.astro/
+.output/
+.wrangler/
+*.tsbuildinfo
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# Go
+bin/
+*.exe
+*.out
+*.test
+
+# Rust
+target/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Android / Capacitor / Gradle
+.gradle/
+**/android/app/build/
+**/android/build/
+*.apk
+*.aab
+*.keystore
+local.properties
+
+# Databases / Temp
+*.sqlite
+*.db
+*.db-wal
+*.db-shm
+tmp/

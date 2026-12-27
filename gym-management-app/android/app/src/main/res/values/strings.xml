@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">GymPulse</string>
+    <string name="title_activity_main">GymPulse</string>
+    <string name="package_name">com.gympulse.manager</string>
+    <string name="custom_url_scheme">com.gympulse.manager</string>
+</resources>
