@@ -8,6 +8,7 @@ import {
 import { buildWhatsAppUrl, generateOrderCode, slugify } from './lib/format';
 import type { CategoryRow, OrderItem, OrderRow, ProductRow, ShopSettingsRow } from './types';
 import {
+  type AdminTab,
   renderAdminDashboard,
   renderAdminEditProduct,
   renderAdminLogin,
@@ -299,6 +300,10 @@ app.get('/admin', async (c) => {
     c.env.DB.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT 30').all<OrderRow>(),
   ]);
 
+  const rawTab = c.req.query('tab') || 'products';
+  const activeTab: AdminTab = ['products', 'add', 'orders', 'settings'].includes(rawTab)
+    ? (rawTab as AdminTab)
+    : 'products';
   const notice = c.req.query('notice');
   return c.html(
     renderLayout({
@@ -310,6 +315,7 @@ app.get('/admin', async (c) => {
         categories,
         products,
         orders: ordersRes.results,
+        activeTab,
         notice,
       }),
     })
@@ -340,7 +346,7 @@ app.post('/admin/settings', async (c) => {
     .run();
 
   logEvent('shop_settings_updated', { shopName });
-  return c.redirect('/admin?notice=Shop+settings+saved');
+  return c.redirect('/admin?tab=settings&notice=Shop+settings+saved');
 });
 
 app.post('/admin/categories', async (c) => {
@@ -369,7 +375,7 @@ app.post('/admin/categories', async (c) => {
     .run();
 
   logEvent('category_created', { id, name, slug });
-  return c.redirect('/admin?notice=Category+added');
+  return c.redirect('/admin?tab=settings&notice=Category+added');
 });
 
 app.delete('/admin/categories/:id', async (c) => {

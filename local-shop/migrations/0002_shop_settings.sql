@@ -8,3 +8,4 @@ CREATE TABLE IF NOT EXISTS shop_settings (
 
 INSERT OR IGNORE INTO shop_settings (id, shop_name, shop_tagline, whatsapp_number, upi_id)
 VALUES (1, 'Nari Boutique', 'Handpicked Sarees, Earrings & Hair Accessories', '919999999999', 'shop@upi');
+
