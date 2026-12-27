@@ -7,11 +7,13 @@ export interface LayoutOptions {
   description?: string;
   ogImageUrl?: string;
   showCart?: boolean;
+  hideHeader?: boolean;
   body: ReturnType<typeof html>;
 }
 
 export function renderLayout(opts: LayoutOptions) {
   const showCart = opts.showCart !== false;
+  const hideHeader = opts.hideHeader === true;
   return html`<!doctype html>
 <html lang="en">
   <head>
@@ -27,21 +29,23 @@ export function renderLayout(opts: LayoutOptions) {
     ${showCart ? html`<script src="/cart.js" defer></script>` : ''}
   </head>
   <body>
-    <header class="site-header">
-      <div class="container header-inner">
-        <a href="/" class="brand">
-          <span class="brand-name">${opts.shopName}</span>
-          ${opts.shopTagline ? html`<span class="brand-tagline">${opts.shopTagline}</span>` : ''}
-        </a>
-        <div class="header-actions">
-          ${showCart
-            ? html`<button type="button" id="header-cart-btn" class="btn btn-secondary btn-sm">
-                Bag (<span id="header-cart-count">0</span>)
-              </button>`
-            : html`<a href="/" class="btn btn-secondary btn-sm">View Shop</a>`}
-        </div>
-      </div>
-    </header>
+    ${hideHeader
+      ? ''
+      : html`<header class="site-header">
+          <div class="container header-inner">
+            <a href="/" class="brand">
+              <span class="brand-name">${opts.shopName}</span>
+              ${opts.shopTagline ? html`<span class="brand-tagline">${opts.shopTagline}</span>` : ''}
+            </a>
+            <div class="header-actions">
+              ${showCart
+                ? html`<button type="button" id="header-cart-btn" class="btn btn-secondary btn-sm">
+                    Bag (<span id="header-cart-count">0</span>)
+                  </button>`
+                : html`<a href="/" class="btn btn-secondary btn-sm">View Shop</a>`}
+            </div>
+          </div>
+        </header>`}
 
     <main class="container">${opts.body}</main>
 

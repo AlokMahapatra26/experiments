@@ -1,21 +1,23 @@
 :root {
-  --bg: #f8f5f2;
+  --bg: #f4f4f5;
   --surface: #ffffff;
-  --surface-alt: #f3ece6;
-  --text: #1c1615;
-  --muted: #6b5b56;
-  --border: #e6dcd4;
-  --accent: #8c263e;
-  --accent-hover: #701c30;
-  --accent-soft: #faeef1;
-  --success: #166534;
-  --success-soft: #dcfce7;
-  --warn: #9a3412;
-  --warn-soft: #ffedd5;
-  --danger: #991b1b;
-  --danger-soft: #fee2e2;
+  --surface-alt: #f4f4f5;
+  --text: #18181b;
+  --muted: #71717a;
+  --border: #e4e4e7;
+  --accent: #9f1239;
+  --accent-hover: #881337;
+  --accent-soft: #fff1f2;
+  --success: #15803d;
+  --success-soft: #f0fdf4;
+  --warn: #b45309;
+  --warn-soft: #fffbeb;
+  --info: #1d4ed8;
+  --info-soft: #eff6ff;
+  --danger: #b91c1c;
+  --danger-soft: #fef2f2;
   --radius: 14px;
-  --shadow: 0 1px 3px rgba(28, 22, 21, 0.06), 0 4px 14px rgba(28, 22, 21, 0.04);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.03);
 }
 
 *,
@@ -524,37 +526,79 @@ textarea {
 
 /* Mobile-First Admin App Shell */
 .admin-shell {
-  max-width: 580px;
+  max-width: 600px;
   margin: 0 auto;
-  padding: 14px 0 92px;
+  padding: 14px 0 96px;
 }
 
 .admin-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-brand-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-pill {
+  font-size: 0.7rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.admin-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .admin-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .stat-tile {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 12px;
   box-shadow: var(--shadow);
 }
 
 .stat-num {
-  font-size: 1.2rem;
+  font-size: 1.35rem;
   font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
@@ -562,7 +606,93 @@ textarea {
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--muted);
-  margin-top: 2px;
+  margin-top: 3px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 750;
+  color: var(--text);
+}
+
+.order-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.order-code {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.order-total {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.order-items-box {
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 9px 11px;
+  border-radius: 10px;
+  line-height: 1.45;
+}
+
+.order-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.status-select {
+  min-height: 36px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+  font-weight: 650;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.status-select[data-status="new"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: #fde68a;
+}
+
+.status-select[data-status="confirmed"] {
+  background: var(--info-soft);
+  color: var(--info);
+  border-color: #bfdbfe;
+}
+
+.status-select[data-status="shipped"] {
+  background: var(--success-soft);
+  color: var(--success);
+  border-color: #bbf7d0;
+}
+
+.status-select[data-status="cancelled"] {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: #fecaca;
 }
 
 .card {

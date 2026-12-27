@@ -145,15 +145,18 @@ export function renderAdminDashboard(params: {
 
   return html`
     <div class="admin-shell">
-      <div class="admin-topbar">
-        <div>
-          <h1 style="margin:0;font-size:1.25rem">${params.settings.shop_name}</h1>
-          <div style="font-size:0.78rem;color:var(--muted)">Shop Manager</div>
+      <header class="admin-topbar">
+        <div class="admin-brand">
+          <h1 class="admin-brand-title">${params.settings.shop_name}</h1>
+          <span class="admin-pill">Admin</span>
         </div>
-        <form method="post" action="/admin/logout">
-          <button type="submit" class="btn btn-secondary btn-sm">Log Out</button>
-        </form>
-      </div>
+        <div class="admin-topbar-actions">
+          <a href="/" class="btn btn-secondary btn-sm">View Shop</a>
+          <form method="post" action="/admin/logout" style="margin:0">
+            <button type="submit" class="btn btn-secondary btn-sm">Log Out</button>
+          </form>
+        </div>
+      </header>
 
       <div class="admin-stats">
         <div class="stat-tile">
@@ -248,7 +251,9 @@ export function renderAdminDashboard(params: {
       ${tab === 'orders'
         ? html`
             <section>
-              <h2 style="margin:0 0 10px;font-size:1.05rem">Recent Orders (${params.orders.length})</h2>
+              <div class="section-head">
+                <h2 class="section-title">Recent Orders (${params.orders.length})</h2>
+              </div>
               <div class="admin-list">
                 ${params.orders.length === 0
                   ? html`<div class="empty-state">No orders yet. Share your shop link on WhatsApp to start getting orders!</div>`
@@ -260,15 +265,24 @@ export function renderAdminDashboard(params: {
                         items = [];
                       }
                       const cleanPhone = ord.customer_phone.replace(/\D/g, '');
+                      const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+                      const waReply = encodeURIComponent(
+                        `Hello ${ord.customer_name}, thank you for your order *${ord.order_code}* (${formatRupees(ord.total_paise)}) from ${params.settings.shop_name}!`
+                      );
                       return html`
                         <article class="admin-item-card">
-                          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                            <div>
-                              <strong style="font-size:1rem">${ord.order_code}</strong>
-                              <span style="margin-left:8px;font-weight:800;color:var(--accent)">${formatRupees(ord.total_paise)}</span>
+                          <div class="order-header">
+                            <div style="display:flex;align-items:baseline;gap:8px">
+                              <span class="order-code">${ord.order_code}</span>
+                              <span class="order-total">${formatRupees(ord.total_paise)}</span>
                             </div>
-                            <form hx-post="/admin/orders/${ord.id}/status" hx-swap="none">
-                              <select class="select" name="status" style="min-height:36px;padding:4px 10px;font-size:0.84rem;width:auto" onchange="this.form.requestSubmit()">
+                            <form hx-post="/admin/orders/${ord.id}/status" hx-swap="none" style="margin:0">
+                              <select
+                                class="status-select"
+                                name="status"
+                                data-status="${ord.status}"
+                                onchange="this.dataset.status=this.value;this.form.requestSubmit()"
+                              >
                                 ${['new', 'confirmed', 'shipped', 'cancelled'].map(
                                   (s) => html`<option value="${s}" ${ord.status === s ? 'selected' : ''}>${s}</option>`
                                 )}
@@ -277,13 +291,26 @@ export function renderAdminDashboard(params: {
                           </div>
 
                           <div style="font-size:0.88rem">
-                            <strong>${ord.customer_name}</strong> &bull;
-                            <a href="tel:${cleanPhone}" style="color:var(--accent);font-weight:600">${ord.customer_phone}</a>
+                            <strong>${ord.customer_name}</strong>
+                            <span style="color:var(--muted)"> &bull; ${ord.customer_phone}</span>
                             <div style="color:var(--muted);margin-top:2px">${ord.customer_address}</div>
                           </div>
 
-                          <div style="font-size:0.86rem;background:var(--bg);padding:8px 10px;border-radius:9px">
+                          <div class="order-items-box">
                             ${items.map((i) => `${i.title} × ${i.qty}`).join(', ')}
+                          </div>
+
+                          <div class="order-actions">
+                            <a href="tel:${cleanPhone}" class="btn btn-secondary btn-sm" style="flex:1">Call Customer</a>
+                            <a
+                              href="https://wa.me/${waPhone}?text=${waReply}"
+                              target="_blank"
+                              rel="noopener"
+                              class="btn btn-whatsapp btn-sm"
+                              style="flex:1"
+                            >
+                              WhatsApp Reply
+                            </a>
                           </div>
                         </article>
                       `;

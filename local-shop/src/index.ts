@@ -310,6 +310,7 @@ app.get('/admin', async (c) => {
       title: `Admin — ${settings.shop_name}`,
       shopName: settings.shop_name,
       showCart: false,
+      hideHeader: true,
       body: renderAdminDashboard({
         settings,
         categories,
@@ -454,6 +455,7 @@ app.get('/admin/products/:id/edit', async (c) => {
       title: `Edit ${product.title} — ${settings.shop_name}`,
       shopName: settings.shop_name,
       showCart: false,
+      hideHeader: true,
       body: renderAdminEditProduct({ product, categories }),
     })
   );
