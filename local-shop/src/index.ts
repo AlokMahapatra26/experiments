@@ -6,8 +6,13 @@ import {
   timingSafeMatch,
 } from './lib/auth';
 import { buildWhatsAppUrl, generateOrderCode, slugify } from './lib/format';
-import type { CategoryRow, OrderItem, OrderRow, ProductRow } from './types';
-import { renderAdminDashboard, renderAdminLogin, renderAdminProductRow } from './views/admin';
+import type { CategoryRow, OrderItem, OrderRow, ProductRow, ShopSettingsRow } from './types';
+import {
+  renderAdminDashboard,
+  renderAdminEditProduct,
+  renderAdminLogin,
+  renderAdminProductRow,
+} from './views/admin';
 import { renderLayout } from './views/layout';
 import { renderProductDetail, renderProductGrid, renderStorefront } from './views/storefront';
 
@@ -47,6 +52,18 @@ async function queryProducts(
   return res.results;
 }
 
+async function getShopSettings(db: D1Database, env: Env): Promise<ShopSettingsRow> {
+  const row = await db.prepare('SELECT * FROM shop_settings WHERE id = 1').first<ShopSettingsRow>();
+  if (row) return row;
+  return {
+    id: 1,
+    shop_name: env.SHOP_NAME,
+    shop_tagline: env.SHOP_TAGLINE,
+    whatsapp_number: env.WHATSAPP_NUMBER,
+    upi_id: env.UPI_ID,
+  };
+}
+
 async function queryCategories(db: D1Database): Promise<CategoryRow[]> {
   const res = await db
     .prepare('SELECT id, name, slug, sort_order FROM categories ORDER BY sort_order ASC')
@@ -58,17 +75,18 @@ async function queryCategories(db: D1Database): Promise<CategoryRow[]> {
 app.get('/', async (c) => {
   const category = c.req.query('category') || 'all';
   const q = c.req.query('q') || '';
-  const [categories, products] = await Promise.all([
+  const [settings, categories, products] = await Promise.all([
+    getShopSettings(c.env.DB, c.env),
     queryCategories(c.env.DB),
     queryProducts(c.env.DB, { category, query: q }),
   ]);
 
   return c.html(
     renderLayout({
-      title: `${c.env.SHOP_NAME} — ${c.env.SHOP_TAGLINE}`,
-      shopName: c.env.SHOP_NAME,
-      shopTagline: c.env.SHOP_TAGLINE,
-      description: c.env.SHOP_TAGLINE,
+      title: `${settings.shop_name} — ${settings.shop_tagline}`,
+      shopName: settings.shop_name,
+      shopTagline: settings.shop_tagline,
+      description: settings.shop_tagline,
       body: renderStorefront({ categories, products, activeCategory: category, query: q }),
     })
   );
@@ -85,15 +103,18 @@ app.get('/products/partial', async (c) => {
 // Product detail page (with OpenGraph tags for WhatsApp sharing)
 app.get('/p/:slug', async (c) => {
   const slug = c.req.param('slug');
-  const product = await c.env.DB.prepare(
-    `SELECT p.*, c.name AS category_name, c.slug AS category_slug
-     FROM products p
-     JOIN categories c ON c.id = p.category_id
-     WHERE p.slug = ?
-     LIMIT 1`
-  )
-    .bind(slug)
-    .first<ProductRow>();
+  const [settings, product] = await Promise.all([
+    getShopSettings(c.env.DB, c.env),
+    c.env.DB.prepare(
+      `SELECT p.*, c.name AS category_name, c.slug AS category_slug
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       WHERE p.slug = ?
+       LIMIT 1`
+    )
+      .bind(slug)
+      .first<ProductRow>(),
+  ]);
 
   if (!product) {
     return c.text('Product not found', 404);
@@ -106,9 +127,9 @@ app.get('/p/:slug', async (c) => {
 
   return c.html(
     renderLayout({
-      title: `${product.title} — ${c.env.SHOP_NAME}`,
-      shopName: c.env.SHOP_NAME,
-      description: product.description || c.env.SHOP_TAGLINE,
+      title: `${product.title} — ${settings.shop_name}`,
+      shopName: settings.shop_name,
+      description: product.description || settings.shop_tagline,
       ogImageUrl,
       body: renderProductDetail(product),
     })
@@ -197,9 +218,10 @@ app.post('/api/orders', async (c) => {
 
   logEvent('order_created', { orderId, orderCode, totalPaise, itemCount: orderItems.length });
 
+  const settings = await getShopSettings(c.env.DB, c.env);
   const whatsappUrl = buildWhatsAppUrl({
-    whatsappNumber: c.env.WHATSAPP_NUMBER,
-    shopName: c.env.SHOP_NAME,
+    whatsappNumber: settings.whatsapp_number,
+    shopName: settings.shop_name,
     orderCode,
     customerName,
     customerPhone,
@@ -270,7 +292,8 @@ app.get('/admin', async (c) => {
     return c.redirect('/admin/login');
   }
 
-  const [categories, products, ordersRes] = await Promise.all([
+  const [settings, categories, products, ordersRes] = await Promise.all([
+    getShopSettings(c.env.DB, c.env),
     queryCategories(c.env.DB),
     queryProducts(c.env.DB),
     c.env.DB.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT 30').all<OrderRow>(),
@@ -279,10 +302,11 @@ app.get('/admin', async (c) => {
   const notice = c.req.query('notice');
   return c.html(
     renderLayout({
-      title: `Admin — ${c.env.SHOP_NAME}`,
-      shopName: c.env.SHOP_NAME,
+      title: `Admin — ${settings.shop_name}`,
+      shopName: settings.shop_name,
       showCart: false,
       body: renderAdminDashboard({
+        settings,
         categories,
         products,
         orders: ordersRes.results,
@@ -290,6 +314,77 @@ app.get('/admin', async (c) => {
       }),
     })
   );
+});
+
+app.post('/admin/settings', async (c) => {
+  const form = await c.req.parseBody();
+  const shopName = String(form.shopName || '').trim();
+  const shopTagline = String(form.shopTagline || '').trim();
+  const whatsappNumber = String(form.whatsappNumber || '').trim();
+  const upiId = String(form.upiId || '').trim();
+
+  if (!shopName || !whatsappNumber) {
+    return c.redirect('/admin?notice=Shop+name+and+WhatsApp+are+required');
+  }
+
+  await c.env.DB.prepare(
+    `INSERT INTO shop_settings (id, shop_name, shop_tagline, whatsapp_number, upi_id)
+     VALUES (1, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       shop_name = excluded.shop_name,
+       shop_tagline = excluded.shop_tagline,
+       whatsapp_number = excluded.whatsapp_number,
+       upi_id = excluded.upi_id`
+  )
+    .bind(shopName, shopTagline, whatsappNumber, upiId)
+    .run();
+
+  logEvent('shop_settings_updated', { shopName });
+  return c.redirect('/admin?notice=Shop+settings+saved');
+});
+
+app.post('/admin/categories', async (c) => {
+  const form = await c.req.parseBody();
+  const name = String(form.name || '').trim();
+  if (!name) {
+    return c.redirect('/admin?notice=Category+name+is+required');
+  }
+
+  const slugBase = name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  const slug = slugBase || `cat-${crypto.randomUUID().slice(0, 6)}`;
+  const id = `cat-${crypto.randomUUID().slice(0, 8)}`;
+
+  const maxRow = await c.env.DB.prepare('SELECT COALESCE(MAX(sort_order), 0) AS max_order FROM categories').first<{
+    max_order: number;
+  }>();
+  const nextOrder = (maxRow?.max_order || 0) + 1;
+
+  await c.env.DB.prepare(
+    `INSERT OR IGNORE INTO categories (id, name, slug, sort_order) VALUES (?, ?, ?, ?)`
+  )
+    .bind(id, name, slug, nextOrder)
+    .run();
+
+  logEvent('category_created', { id, name, slug });
+  return c.redirect('/admin?notice=Category+added');
+});
+
+app.delete('/admin/categories/:id', async (c) => {
+  const id = c.req.param('id');
+  const countRow = await c.env.DB.prepare('SELECT COUNT(*) AS cnt FROM products WHERE category_id = ?')
+    .bind(id)
+    .first<{ cnt: number }>();
+
+  if ((countRow?.cnt || 0) > 0) {
+    return c.text('Category has products; move or delete them first.', 400);
+  }
+
+  await c.env.DB.prepare('DELETE FROM categories WHERE id = ?').bind(id).run();
+  logEvent('category_deleted', { id });
+  return c.body('', 200);
 });
 
 app.post('/admin/products', async (c) => {
@@ -334,6 +429,83 @@ app.post('/admin/products', async (c) => {
 
   logEvent('product_created', { id, categoryId, hasImage: Boolean(imageKey) });
   return c.redirect('/admin?notice=Product+published');
+});
+
+app.get('/admin/products/:id/edit', async (c) => {
+  const id = c.req.param('id');
+  const [settings, categories, product] = await Promise.all([
+    getShopSettings(c.env.DB, c.env),
+    queryCategories(c.env.DB),
+    c.env.DB.prepare('SELECT * FROM products WHERE id = ?').bind(id).first<ProductRow>(),
+  ]);
+
+  if (!product) {
+    return c.text('Product not found', 404);
+  }
+
+  return c.html(
+    renderLayout({
+      title: `Edit ${product.title} — ${settings.shop_name}`,
+      shopName: settings.shop_name,
+      showCart: false,
+      body: renderAdminEditProduct({ product, categories }),
+    })
+  );
+});
+
+app.post('/admin/products/:id', async (c) => {
+  const id = c.req.param('id');
+  const existing = await c.env.DB.prepare('SELECT image_key FROM products WHERE id = ?')
+    .bind(id)
+    .first<{ image_key: string | null }>();
+
+  if (!existing) {
+    return c.text('Product not found', 404);
+  }
+
+  const form = await c.req.parseBody();
+  const categoryId = String(form.categoryId || '').trim();
+  const title = String(form.title || '').trim();
+  const description = String(form.description || '').trim();
+  const priceRupees = Number(form.priceRupees || 0);
+  const compareRupeesRaw = String(form.compareRupees || '').trim();
+
+  if (!categoryId || !title || !Number.isFinite(priceRupees) || priceRupees <= 0) {
+    return c.redirect(`/admin/products/${id}/edit`);
+  }
+
+  const pricePaise = Math.round(priceRupees * 100);
+  const compareAtPaise =
+    compareRupeesRaw && Number(compareRupeesRaw) > priceRupees
+      ? Math.round(Number(compareRupeesRaw) * 100)
+      : null;
+
+  let imageKey = existing.image_key;
+  const imageFile = form.image;
+  if (imageFile && typeof imageFile === 'object' && 'size' in imageFile && imageFile.size > 0) {
+    const ext = (imageFile.name?.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const newKey = `prod-${crypto.randomUUID()}.${ext || 'jpg'}`;
+    await c.env.IMAGES.put(newKey, imageFile.stream(), {
+      httpMetadata: {
+        contentType: imageFile.type || 'image/jpeg',
+      },
+    });
+    if (existing.image_key) {
+      c.executionCtx.waitUntil(c.env.IMAGES.delete(existing.image_key));
+    }
+    imageKey = newKey;
+  }
+
+  await c.env.DB.prepare(
+    `UPDATE products
+     SET category_id = ?, title = ?, description = ?, price_paise = ?, compare_at_paise = ?, image_key = ?
+     WHERE id = ?`
+  )
+    .bind(categoryId, title, description, pricePaise, compareAtPaise, imageKey, id)
+    .run();
+
+  logEvent('product_updated', { id, categoryId });
+  return c.redirect('/admin?notice=Product+updated');
 });
 
 app.post('/admin/products/:id/toggle', async (c) => {

@@ -1,3 +1,11 @@
+export interface ShopSettingsRow {
+  id: number;
+  shop_name: string;
+  shop_tagline: string;
+  whatsapp_number: string;
+  upi_id: string;
+}
+
 export interface CategoryRow {
   id: string;
   name: string;
