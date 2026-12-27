@@ -28,7 +28,7 @@ export function renderLayout(opts: LayoutOptions) {
     <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
     ${showCart ? html`<script src="/cart.js" defer></script>` : ''}
   </head>
-  <body class="${hideHeader ? '' : 'store-body'}">
+  <body class="${hideHeader ? 'admin-body' : 'store-body'}">
     ${hideHeader
       ? ''
       : html`<div class="announce-bar">Direct WhatsApp Ordering &bull; UPI &amp; Cash on Delivery</div>
@@ -51,7 +51,7 @@ export function renderLayout(opts: LayoutOptions) {
           </div>
         </header>`}
 
-    <main class="container">${opts.body}</main>
+    <main class="${hideHeader ? '' : 'container'}">${opts.body}</main>
 
     ${hideHeader
       ? ''
