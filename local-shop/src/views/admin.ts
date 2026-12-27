@@ -266,8 +266,11 @@ export function renderAdminDashboard(params: {
                       }
                       const cleanPhone = ord.customer_phone.replace(/\D/g, '');
                       const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+                      const upiLine = params.settings.upi_id.trim()
+                        ? `\nYou can pay via UPI: *${params.settings.upi_id.trim()}* or choose Cash on Delivery.`
+                        : '';
                       const waReply = encodeURIComponent(
-                        `Hello ${ord.customer_name}, thank you for your order *${ord.order_code}* (${formatRupees(ord.total_paise)}) from ${params.settings.shop_name}!`
+                        `Hello ${ord.customer_name}, your order *${ord.order_code}* (${formatRupees(ord.total_paise)}) from *${params.settings.shop_name}* is confirmed!${upiLine}`
                       );
                       return html`
                         <article class="admin-item-card">
