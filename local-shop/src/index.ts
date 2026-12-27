@@ -6,7 +6,15 @@ import {
   timingSafeMatch,
 } from './lib/auth';
 import { buildWhatsAppUrl, generateOrderCode, slugify } from './lib/format';
-import type { CategoryRow, OrderItem, OrderRow, ProductRow, ShopSettingsRow } from './types';
+import type {
+  CategoryRow,
+  OrderItem,
+  OrderRow,
+  ProductImageRow,
+  ProductReviewRow,
+  ProductRow,
+  ShopSettingsRow,
+} from './types';
 import {
   type AdminTab,
   renderAdminDashboard,
@@ -121,10 +129,28 @@ app.get('/p/:slug', async (c) => {
     return c.text('Product not found', 404);
   }
 
+  const [imagesRes, reviewsRes, relatedRes] = await Promise.all([
+    c.env.DB.prepare('SELECT * FROM product_images WHERE product_id = ? ORDER BY sort_order ASC')
+      .bind(product.id)
+      .all<ProductImageRow>(),
+    c.env.DB.prepare('SELECT * FROM product_reviews WHERE product_id = ? ORDER BY created_at DESC LIMIT 30')
+      .bind(product.id)
+      .all<ProductReviewRow>(),
+    c.env.DB.prepare(
+      `SELECT p.*, c.name AS category_name, c.slug AS category_slug
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       WHERE p.category_id = ? AND p.id != ? AND p.in_stock = 1
+       ORDER BY p.created_at DESC
+       LIMIT 4`
+    )
+      .bind(product.category_id, product.id)
+      .all<ProductRow>(),
+  ]);
+
   const origin = new URL(c.req.url).origin;
-  const ogImageUrl = product.image_key
-    ? `${origin}/images/${encodeURIComponent(product.image_key)}`
-    : undefined;
+  const firstKey = imagesRes.results[0]?.image_key || product.image_key;
+  const ogImageUrl = firstKey ? `${origin}/images/${encodeURIComponent(firstKey)}` : undefined;
 
   return c.html(
     renderLayout({
@@ -132,9 +158,47 @@ app.get('/p/:slug', async (c) => {
       shopName: settings.shop_name,
       description: product.description || settings.shop_tagline,
       ogImageUrl,
-      body: renderProductDetail(product),
+      body: renderProductDetail({
+        product,
+        images: imagesRes.results,
+        reviews: reviewsRes.results,
+        related: relatedRes.results,
+        whatsappNumber: settings.whatsapp_number,
+        shopName: settings.shop_name,
+        reviewNotice: c.req.query('reviewed') ? 'Thank you for your review!' : undefined,
+      }),
     })
   );
+});
+
+app.post('/p/:slug/reviews', async (c) => {
+  const slug = c.req.param('slug');
+  const product = await c.env.DB.prepare('SELECT id FROM products WHERE slug = ? LIMIT 1')
+    .bind(slug)
+    .first<{ id: string }>();
+
+  if (!product) {
+    return c.text('Product not found', 404);
+  }
+
+  const form = await c.req.parseBody();
+  const reviewerName = String(form.reviewerName || '').trim().slice(0, 60);
+  const comment = String(form.comment || '').trim().slice(0, 500);
+  const rating = Math.max(1, Math.min(5, Math.floor(Number(form.rating) || 5)));
+
+  if (!reviewerName || !comment) {
+    return c.redirect(`/p/${slug}#reviews`);
+  }
+
+  const id = `rev-${crypto.randomUUID().slice(0, 8)}`;
+  await c.env.DB.prepare(
+    `INSERT INTO product_reviews (id, product_id, reviewer_name, rating, comment) VALUES (?, ?, ?, ?, ?)`
+  )
+    .bind(id, product.id, reviewerName, rating, comment)
+    .run();
+
+  logEvent('review_created', { productId: product.id, rating });
+  return c.redirect(`/p/${slug}?reviewed=1#reviews`);
 });
 
 // Stream product images from R2
@@ -394,8 +458,40 @@ app.delete('/admin/categories/:id', async (c) => {
   return c.body('', 200);
 });
 
+async function uploadProductFiles(
+  c: { env: Env },
+  productId: string,
+  files: unknown,
+  startOrder: number
+): Promise<string[]> {
+  const list = Array.isArray(files) ? files : files ? [files] : [];
+  const uploadedKeys: string[] = [];
+  let order = startOrder;
+
+  for (const item of list) {
+    if (!item || typeof item !== 'object' || !('size' in item) || !(item as File).size) continue;
+    const file = item as File;
+    const ext = (file.name?.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const key = `prod-${crypto.randomUUID()}.${ext || 'jpg'}`;
+    await c.env.IMAGES.put(key, file.stream(), {
+      httpMetadata: {
+        contentType: file.type || 'image/jpeg',
+      },
+    });
+    const imgId = `img-${crypto.randomUUID().slice(0, 8)}`;
+    await c.env.DB.prepare(
+      `INSERT INTO product_images (id, product_id, image_key, sort_order) VALUES (?, ?, ?, ?)`
+    )
+      .bind(imgId, productId, key, order++)
+      .run();
+    uploadedKeys.push(key);
+  }
+
+  return uploadedKeys;
+}
+
 app.post('/admin/products', async (c) => {
-  const form = await c.req.parseBody();
+  const form = await c.req.parseBody({ all: true });
   const categoryId = String(form.categoryId || '').trim();
   const title = String(form.title || '').trim();
   const description = String(form.description || '').trim();
@@ -403,7 +499,7 @@ app.post('/admin/products', async (c) => {
   const compareRupeesRaw = String(form.compareRupees || '').trim();
 
   if (!categoryId || !title || !Number.isFinite(priceRupees) || priceRupees <= 0) {
-    return c.redirect('/admin?notice=Invalid+product+details');
+    return c.redirect('/admin?tab=add&notice=Invalid+product+details');
   }
 
   const pricePaise = Math.round(priceRupees * 100);
@@ -412,38 +508,36 @@ app.post('/admin/products', async (c) => {
       ? Math.round(Number(compareRupeesRaw) * 100)
       : null;
 
-  let imageKey: string | null = null;
-  const imageFile = form.image;
-  if (imageFile && typeof imageFile === 'object' && 'size' in imageFile && imageFile.size > 0) {
-    const ext = (imageFile.name?.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-    imageKey = `prod-${crypto.randomUUID()}.${ext || 'jpg'}`;
-    await c.env.IMAGES.put(imageKey, imageFile.stream(), {
-      httpMetadata: {
-        contentType: imageFile.type || 'image/jpeg',
-      },
-    });
-  }
-
   const id = `prod-${crypto.randomUUID().slice(0, 8)}`;
   const slug = slugify(title);
 
   await c.env.DB.prepare(
     `INSERT INTO products (id, category_id, title, slug, description, price_paise, compare_at_paise, image_key, in_stock)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)`
+     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 1)`
   )
-    .bind(id, categoryId, title, slug, description, pricePaise, compareAtPaise, imageKey)
+    .bind(id, categoryId, title, slug, description, pricePaise, compareAtPaise)
     .run();
 
-  logEvent('product_created', { id, categoryId, hasImage: Boolean(imageKey) });
-  return c.redirect('/admin?notice=Product+published');
+  const uploadedKeys = await uploadProductFiles(c, id, form.images ?? form.image, 0);
+  if (uploadedKeys[0]) {
+    await c.env.DB.prepare('UPDATE products SET image_key = ? WHERE id = ?')
+      .bind(uploadedKeys[0], id)
+      .run();
+  }
+
+  logEvent('product_created', { id, categoryId, imageCount: uploadedKeys.length });
+  return c.redirect('/admin?tab=products&notice=Product+published');
 });
 
 app.get('/admin/products/:id/edit', async (c) => {
   const id = c.req.param('id');
-  const [settings, categories, product] = await Promise.all([
+  const [settings, categories, product, imagesRes] = await Promise.all([
     getShopSettings(c.env.DB, c.env),
     queryCategories(c.env.DB),
     c.env.DB.prepare('SELECT * FROM products WHERE id = ?').bind(id).first<ProductRow>(),
+    c.env.DB.prepare('SELECT * FROM product_images WHERE product_id = ? ORDER BY sort_order ASC')
+      .bind(id)
+      .all<ProductImageRow>(),
   ]);
 
   if (!product) {
@@ -456,7 +550,7 @@ app.get('/admin/products/:id/edit', async (c) => {
       shopName: settings.shop_name,
       showCart: false,
       hideHeader: true,
-      body: renderAdminEditProduct({ product, categories }),
+      body: renderAdminEditProduct({ product, categories, images: imagesRes.results }),
     })
   );
 });
@@ -471,7 +565,7 @@ app.post('/admin/products/:id', async (c) => {
     return c.text('Product not found', 404);
   }
 
-  const form = await c.req.parseBody();
+  const form = await c.req.parseBody({ all: true });
   const categoryId = String(form.categoryId || '').trim();
   const title = String(form.title || '').trim();
   const description = String(form.description || '').trim();
@@ -488,32 +582,55 @@ app.post('/admin/products/:id', async (c) => {
       ? Math.round(Number(compareRupeesRaw) * 100)
       : null;
 
-  let imageKey = existing.image_key;
-  const imageFile = form.image;
-  if (imageFile && typeof imageFile === 'object' && 'size' in imageFile && imageFile.size > 0) {
-    const ext = (imageFile.name?.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const newKey = `prod-${crypto.randomUUID()}.${ext || 'jpg'}`;
-    await c.env.IMAGES.put(newKey, imageFile.stream(), {
-      httpMetadata: {
-        contentType: imageFile.type || 'image/jpeg',
-      },
-    });
-    if (existing.image_key) {
-      c.executionCtx.waitUntil(c.env.IMAGES.delete(existing.image_key));
-    }
-    imageKey = newKey;
-  }
+  const maxOrderRow = await c.env.DB.prepare(
+    'SELECT COALESCE(MAX(sort_order), -1) AS max_order FROM product_images WHERE product_id = ?'
+  )
+    .bind(id)
+    .first<{ max_order: number }>();
+
+  const uploadedKeys = await uploadProductFiles(
+    c,
+    id,
+    form.images ?? form.image,
+    (maxOrderRow?.max_order ?? -1) + 1
+  );
+
+  const primaryKey = existing.image_key || uploadedKeys[0] || null;
 
   await c.env.DB.prepare(
     `UPDATE products
      SET category_id = ?, title = ?, description = ?, price_paise = ?, compare_at_paise = ?, image_key = ?
      WHERE id = ?`
   )
-    .bind(categoryId, title, description, pricePaise, compareAtPaise, imageKey, id)
+    .bind(categoryId, title, description, pricePaise, compareAtPaise, primaryKey, id)
     .run();
 
-  logEvent('product_updated', { id, categoryId });
-  return c.redirect('/admin?notice=Product+updated');
+  logEvent('product_updated', { id, categoryId, addedImages: uploadedKeys.length });
+  return c.redirect('/admin?tab=products&notice=Product+updated');
+});
+
+app.delete('/admin/product-images/:imageId', async (c) => {
+  const imageId = c.req.param('imageId');
+  const img = await c.env.DB.prepare('SELECT product_id, image_key FROM product_images WHERE id = ?')
+    .bind(imageId)
+    .first<{ product_id: string; image_key: string }>();
+
+  if (!img) return c.text('Not found', 404);
+
+  await c.env.DB.prepare('DELETE FROM product_images WHERE id = ?').bind(imageId).run();
+  c.executionCtx.waitUntil(c.env.IMAGES.delete(img.image_key));
+
+  const nextImg = await c.env.DB.prepare(
+    'SELECT image_key FROM product_images WHERE product_id = ? ORDER BY sort_order ASC LIMIT 1'
+  )
+    .bind(img.product_id)
+    .first<{ image_key: string }>();
+
+  await c.env.DB.prepare('UPDATE products SET image_key = ? WHERE id = ?')
+    .bind(nextImg?.image_key || null, img.product_id)
+    .run();
+
+  return c.body('', 200);
 });
 
 app.post('/admin/products/:id/toggle', async (c) => {
@@ -539,13 +656,20 @@ app.post('/admin/products/:id/toggle', async (c) => {
 
 app.delete('/admin/products/:id', async (c) => {
   const id = c.req.param('id');
-  const existing = await c.env.DB.prepare('SELECT image_key FROM products WHERE id = ?')
-    .bind(id)
-    .first<{ image_key: string | null }>();
+  const [existing, galleryRes] = await Promise.all([
+    c.env.DB.prepare('SELECT image_key FROM products WHERE id = ?')
+      .bind(id)
+      .first<{ image_key: string | null }>(),
+    c.env.DB.prepare('SELECT image_key FROM product_images WHERE product_id = ?')
+      .bind(id)
+      .all<{ image_key: string }>(),
+  ]);
 
   await c.env.DB.prepare('DELETE FROM products WHERE id = ?').bind(id).run();
-  if (existing?.image_key) {
-    c.executionCtx.waitUntil(c.env.IMAGES.delete(existing.image_key));
+  const keysToDelete = new Set<string>(galleryRes.results.map((r) => r.image_key));
+  if (existing?.image_key) keysToDelete.add(existing.image_key);
+  for (const key of keysToDelete) {
+    c.executionCtx.waitUntil(c.env.IMAGES.delete(key));
   }
   logEvent('product_deleted', { id });
   return c.body('', 200);

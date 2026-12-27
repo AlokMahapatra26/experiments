@@ -1,6 +1,13 @@
 import { html, raw } from 'hono/html';
 import { formatRupees } from '../lib/format';
-import type { CategoryRow, OrderItem, OrderRow, ProductRow, ShopSettingsRow } from '../types';
+import type {
+  CategoryRow,
+  OrderItem,
+  OrderRow,
+  ProductImageRow,
+  ProductRow,
+  ShopSettingsRow,
+} from '../types';
 
 export type AdminTab = 'products' | 'add' | 'orders' | 'settings';
 
@@ -69,8 +76,9 @@ export function renderAdminProductRow(p: ProductRow) {
 export function renderAdminEditProduct(params: {
   product: ProductRow;
   categories: CategoryRow[];
+  images: ProductImageRow[];
 }) {
-  const { product, categories } = params;
+  const { product, categories, images } = params;
   const priceRupees = Math.round(product.price_paise / 100);
   const compareRupees = product.compare_at_paise ? Math.round(product.compare_at_paise / 100) : '';
 
@@ -81,6 +89,35 @@ export function renderAdminEditProduct(params: {
       </div>
       <section class="card">
         <h2>Edit Product</h2>
+        ${images.length > 0
+          ? html`<div class="form-group">
+              <span class="form-label">Current Photos (${images.length})</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                ${images.map(
+                  (img) => html`
+                    <div id="edit-img-${img.id}" style="position:relative;width:78px">
+                      <img
+                        src="/images/${encodeURIComponent(img.image_key)}"
+                        alt="${product.title}"
+                        style="width:78px;height:94px;object-fit:cover;border-radius:10px;border:1px solid var(--border)"
+                      />
+                      <button
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                        style="width:100%;margin-top:4px;min-height:28px;padding:2px 6px;font-size:0.74rem"
+                        hx-delete="/admin/product-images/${img.id}"
+                        hx-target="#edit-img-${img.id}"
+                        hx-swap="outerHTML"
+                        hx-confirm="Remove this photo?"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  `
+                )}
+              </div>
+            </div>`
+          : ''}
         <form method="post" action="/admin/products/${product.id}" enctype="multipart/form-data">
           <div class="form-group">
             <label class="form-label" for="categoryId">Category</label>
@@ -105,19 +142,17 @@ export function renderAdminEditProduct(params: {
             </div>
           </div>
           <div class="form-group">
-            <span class="form-label">Product Photo</span>
-            <label class="upload-box" for="image">
-              ${product.image_key
-                ? html`<img id="edit-preview" src="/images/${encodeURIComponent(product.image_key)}" alt="${product.title}" />`
-                : html`<img id="edit-preview" style="display:none" alt="Preview" />`}
-              <span style="font-size:0.86rem;font-weight:600;color:var(--accent)">Tap to choose / take new photo</span>
+            <span class="form-label">Add More Photos (select 1 or more)</span>
+            <label class="upload-box" for="images">
+              <span id="edit-upload-label" style="font-size:0.86rem;font-weight:600;color:var(--accent)">Tap to add photos from gallery or camera</span>
               <input
-                id="image"
-                name="image"
+                id="images"
+                name="images"
                 type="file"
                 accept="image/*"
+                multiple
                 style="display:none"
-                onchange="if(this.files[0]){const img=document.getElementById('edit-preview');img.src=URL.createObjectURL(this.files[0]);img.style.display='block';}"
+                onchange="if(this.files.length){document.getElementById('edit-upload-label').textContent=this.files.length+' photo(s) selected';}"
               />
             </label>
           </div>
@@ -197,19 +232,20 @@ export function renderAdminDashboard(params: {
               <h2>Add New Product</h2>
               <form method="post" action="/admin/products" enctype="multipart/form-data">
                 <div class="form-group">
-                  <label class="form-label" for="image">Photo (Camera or Gallery)</label>
-                  <label class="upload-box" for="image">
+                  <label class="form-label" for="images">Photos (select 1 or more)</label>
+                  <label class="upload-box" for="images">
                     <img id="add-preview" style="display:none" alt="Preview" />
                     <span id="add-upload-label" style="font-size:0.9rem;font-weight:650;color:var(--accent)">
-                      Tap to upload or take photo
+                      Tap to upload 1 or more photos
                     </span>
                     <input
-                      id="image"
-                      name="image"
+                      id="images"
+                      name="images"
                       type="file"
                       accept="image/*"
+                      multiple
                       style="display:none"
-                      onchange="if(this.files[0]){const img=document.getElementById('add-preview');img.src=URL.createObjectURL(this.files[0]);img.style.display='block';document.getElementById('add-upload-label').textContent='Tap to change photo';}"
+                      onchange="if(this.files.length){const img=document.getElementById('add-preview');img.src=URL.createObjectURL(this.files[0]);img.style.display='block';document.getElementById('add-upload-label').textContent=this.files.length+' photo(s) selected';}"
                     />
                   </label>
                 </div>

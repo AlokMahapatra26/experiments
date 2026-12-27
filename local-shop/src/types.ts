@@ -28,6 +28,22 @@ export interface ProductRow {
   created_at: string;
 }
 
+export interface ProductImageRow {
+  id: string;
+  product_id: string;
+  image_key: string;
+  sort_order: number;
+}
+
+export interface ProductReviewRow {
+  id: string;
+  product_id: string;
+  reviewer_name: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+}
+
 export interface OrderItem {
   id: string;
   title: string;
