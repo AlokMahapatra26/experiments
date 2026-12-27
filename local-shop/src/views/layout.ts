@@ -28,10 +28,11 @@ export function renderLayout(opts: LayoutOptions) {
     <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
     ${showCart ? html`<script src="/cart.js" defer></script>` : ''}
   </head>
-  <body>
+  <body class="${hideHeader ? '' : 'store-body'}">
     ${hideHeader
       ? ''
-      : html`<header class="site-header">
+      : html`<div class="announce-bar">Direct WhatsApp Ordering &bull; UPI &amp; Cash on Delivery</div>
+        <header class="site-header">
           <div class="container header-inner">
             <a href="/" class="brand">
               <span class="brand-name">${opts.shopName}</span>
@@ -39,8 +40,11 @@ export function renderLayout(opts: LayoutOptions) {
             </a>
             <div class="header-actions">
               ${showCart
-                ? html`<button type="button" id="header-cart-btn" class="btn btn-secondary btn-sm">
-                    Bag (<span id="header-cart-count">0</span>)
+                ? html`<button type="button" id="header-cart-btn" class="bag-btn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                    </svg>
+                    <span>Bag (<span id="header-cart-count">0</span>)</span>
                   </button>`
                 : html`<a href="/" class="btn btn-secondary btn-sm">View Shop</a>`}
             </div>
@@ -48,6 +52,20 @@ export function renderLayout(opts: LayoutOptions) {
         </header>`}
 
     <main class="container">${opts.body}</main>
+
+    ${hideHeader
+      ? ''
+      : html`<footer class="site-footer">
+          <div class="container footer-inner">
+            <div>
+              <strong style="color:var(--text)">${opts.shopName}</strong>
+              ${opts.shopTagline ? html` &mdash; ${opts.shopTagline}` : ''}
+            </div>
+            <div>
+              <a href="/admin" style="text-decoration:underline">Shop Owner Login</a>
+            </div>
+          </div>
+        </footer>`}
 
     ${showCart
       ? raw(`

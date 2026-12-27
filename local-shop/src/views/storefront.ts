@@ -10,45 +10,48 @@ export function renderProductGrid(products: ProductRow[]) {
   }
 
   return html`<div id="product-grid" class="product-grid">
-    ${products.map(
-      (p) => html`
+    ${products.map((p) => {
+      const hasDiscount = p.compare_at_paise && p.compare_at_paise > p.price_paise;
+      const pct = hasDiscount
+        ? Math.round(((p.compare_at_paise! - p.price_paise) / p.compare_at_paise!) * 100)
+        : 0;
+      return html`
         <article class="product-card">
-          <a href="/p/${p.slug}" class="product-thumb">
-            ${p.image_key
-              ? html`<img src="/images/${encodeURIComponent(p.image_key)}" alt="${p.title}" loading="lazy" />`
-              : html`<div class="product-placeholder">${p.category_name || 'Item'}</div>`}
-            ${p.in_stock === 0 ? html`<span class="badge badge-out">Out of Stock</span>` : ''}
-          </a>
-          <div class="product-body">
-            <span class="product-cat">${p.category_name || ''}</span>
-            <a href="/p/${p.slug}">
-              <h2 class="product-title">${p.title}</h2>
+          <div class="product-thumb">
+            <a href="/p/${p.slug}" style="display:block;width:100%;height:100%">
+              ${p.image_key
+                ? html`<img src="/images/${encodeURIComponent(p.image_key)}" alt="${p.title}" loading="lazy" />`
+                : html`<div class="product-placeholder">${p.category_name || 'Item'}</div>`}
             </a>
-            <div class="price-row">
-              <span class="price">${formatRupees(p.price_paise)}</span>
-              ${p.compare_at_paise && p.compare_at_paise > p.price_paise
-                ? html`<span class="compare-price">${formatRupees(p.compare_at_paise)}</span>`
+            ${p.in_stock === 0
+              ? html`<span class="badge badge-out">Sold Out</span>`
+              : pct >= 5
+                ? html`<span class="badge-discount">-${pct}%</span>`
                 : ''}
-            </div>
             ${p.in_stock === 1
               ? html`<button
                   type="button"
-                  class="btn btn-primary btn-sm btn-block"
-                  style="margin-top:8px"
+                  class="quick-add-btn"
                   data-add-to-cart
                   data-id="${p.id}"
                   data-title="${p.title}"
                   data-price-paise="${p.price_paise}"
                 >
-                  Add to Bag
+                  + Add
                 </button>`
-              : html`<button type="button" class="btn btn-secondary btn-sm btn-block" style="margin-top:8px" disabled>
-                  Sold Out
-                </button>`}
+              : ''}
           </div>
+          <a href="/p/${p.slug}" class="product-body">
+            <span class="product-cat">${p.category_name || ''}</span>
+            <h2 class="product-title">${p.title}</h2>
+            <div class="price-row">
+              <span class="price">${formatRupees(p.price_paise)}</span>
+              ${hasDiscount ? html`<span class="compare-price">${formatRupees(p.compare_at_paise!)}</span>` : ''}
+            </div>
+          </a>
         </article>
-      `
-    )}
+      `;
+    })}
   </div>`;
 }
 
@@ -59,14 +62,17 @@ export function renderStorefront(params: {
   query: string;
 }) {
   return html`
-    <section class="filters-bar">
-      <div class="search-row">
+    <section class="store-toolbar">
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
         <input
-          class="input"
+          class="input search-input"
           type="search"
           name="q"
           value="${params.query}"
-          placeholder="Search sarees, jhumkas, headbands..."
+          placeholder="Search sarees, jhumkas..."
           hx-get="/products/partial"
           hx-trigger="input changed delay:250ms, search"
           hx-target="#product-grid"

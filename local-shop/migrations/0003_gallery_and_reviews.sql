@@ -32,3 +32,4 @@ CREATE INDEX IF NOT EXISTS idx_product_reviews_prod ON product_reviews(product_i
 INSERT OR IGNORE INTO product_reviews (id, product_id, reviewer_name, rating, comment) VALUES
   ('rev-1', 'prod-1', 'Ananya Verma', 5, 'Fabric is very soft and the zari border looks rich in person. Fast delivery!'),
   ('rev-2', 'prod-2', 'Sneha Patel', 5, 'Very lightweight jhumkas, wore them for a full wedding function without any ear pain.');
+
