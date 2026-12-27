@@ -1,3 +1,4 @@
 # Copy this file to .dev.vars for local development (never commit .dev.vars)
 ADMIN_PASSWORD=changeme123
 SESSION_SECRET=local-dev-secret-change-in-production
+

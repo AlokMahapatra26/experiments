@@ -61,3 +61,4 @@ export async function isAdminAuthenticated(c: Context<{ Bindings: Env }>): Promi
   const expected = await signPayload(expStr, c.env.SESSION_SECRET);
   return timingSafeMatch(token, expected);
 }
+

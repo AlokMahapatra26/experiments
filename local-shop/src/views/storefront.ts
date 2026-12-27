@@ -146,3 +146,4 @@ export function renderProductDetail(product: ProductRow) {
     </section>
   `;
 }
+

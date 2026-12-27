@@ -50,3 +50,4 @@ export function buildWhatsAppUrl(params: {
   const cleanNumber = params.whatsappNumber.replace(/\D/g, '');
   return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
+

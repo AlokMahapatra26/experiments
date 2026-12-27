@@ -51,3 +51,4 @@ INSERT OR IGNORE INTO products (id, category_id, title, slug, description, price
   ('prod-2', 'cat-earrings', 'Kundan Pearl Jhumka Earrings', 'kundan-pearl-jhumka-earrings', 'Lightweight gold-toned kundan jhumkas with pearl drops, comfortable for all-day wear.', 34900, 49900, NULL, 1),
   ('prod-3', 'cat-headbands', 'Velvet Pearl Padded Headband', 'velvet-pearl-padded-headband', 'Soft maroon velvet headband hand-embellished with faux pearls.', 19900, 29900, NULL, 1),
   ('prod-4', 'cat-bangles', 'Antique Gold Temple Bangle Set (4 pcs)', 'antique-gold-temple-bangle-set', 'Classic matte gold finish bangles suitable for festive and daily ethnic wear.', 44900, 59900, NULL, 1);
+
