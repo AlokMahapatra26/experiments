@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "local-shop",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-27",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "SHOP_NAME": "Nari Boutique",
+    "SHOP_TAGLINE": "Handpicked Sarees, Earrings & Hair Accessories",
+    "WHATSAPP_NUMBER": "919999999999",
+    "UPI_ID": "shop@upi"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "local-shop-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "IMAGES",
+      "bucket_name": "local-shop-images"
+    }
+  ]
+}

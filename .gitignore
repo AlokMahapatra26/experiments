@@ -9,7 +9,10 @@ Thumbs.db
 # Environment & Secrets
 .env
 .env.*
+.dev.vars
+.dev.vars.*
 !.env.example
+!.dev.vars.example
 
 # Node / JS / TS
 node_modules/

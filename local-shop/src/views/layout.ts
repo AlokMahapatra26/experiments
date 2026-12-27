@@ -1,0 +1,88 @@
+import { html, raw } from 'hono/html';
+
+export interface LayoutOptions {
+  title: string;
+  shopName: string;
+  shopTagline?: string;
+  description?: string;
+  ogImageUrl?: string;
+  showCart?: boolean;
+  body: ReturnType<typeof html>;
+}
+
+export function renderLayout(opts: LayoutOptions) {
+  const showCart = opts.showCart !== false;
+  return html`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${opts.title}</title>
+    ${opts.description ? html`<meta name="description" content="${opts.description}" />` : ''}
+    <meta property="og:title" content="${opts.title}" />
+    ${opts.description ? html`<meta property="og:description" content="${opts.description}" />` : ''}
+    ${opts.ogImageUrl ? html`<meta property="og:image" content="${opts.ogImageUrl}" />` : ''}
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+    ${showCart ? html`<script src="/cart.js" defer></script>` : ''}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="/" class="brand">
+          <span class="brand-name">${opts.shopName}</span>
+          ${opts.shopTagline ? html`<span class="brand-tagline">${opts.shopTagline}</span>` : ''}
+        </a>
+        <div class="header-actions">
+          ${showCart
+            ? html`<button type="button" id="header-cart-btn" class="btn btn-secondary btn-sm">
+                Bag (<span id="header-cart-count">0</span>)
+              </button>`
+            : html`<a href="/" class="btn btn-secondary btn-sm">View Shop</a>`}
+        </div>
+      </div>
+    </header>
+
+    <main class="container">${opts.body}</main>
+
+    ${showCart
+      ? raw(`
+      <div id="cart-bar" class="cart-bar">
+        <div id="cart-bar-summary">0 items • ₹0</div>
+        <button type="button" id="open-cart-btn" class="btn btn-primary btn-sm">View Bag &amp; Order</button>
+      </div>
+
+      <div id="cart-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Shopping Bag">
+        <div class="modal-sheet">
+          <div class="modal-header">
+            <h2 style="margin:0;font-size:1.15rem">Your Bag</h2>
+            <button type="button" id="close-cart-btn" class="btn btn-secondary btn-sm">Close</button>
+          </div>
+          <div id="cart-items-list"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-size:1.05rem;font-weight:750">
+            <span>Total</span>
+            <span id="cart-modal-total">₹0</span>
+          </div>
+          <div id="checkout-error" class="alert alert-error" style="display:none"></div>
+          <form id="checkout-form">
+            <div class="form-group">
+              <label class="form-label" for="customerName">Your Name</label>
+              <input class="input" id="customerName" name="customerName" required placeholder="e.g. Priya Sharma" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="customerPhone">WhatsApp / Phone Number</label>
+              <input class="input" id="customerPhone" name="customerPhone" type="tel" required placeholder="e.g. 9876543210" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="customerAddress">Delivery Address</label>
+              <textarea class="textarea" id="customerAddress" name="customerAddress" rows="2" required placeholder="House/Flat, Street, Area, Landmark"></textarea>
+            </div>
+            <button type="submit" class="btn btn-whatsapp btn-block">Order on WhatsApp</button>
+          </form>
+        </div>
+      </div>
+    `)
+      : ''}
+  </body>
+</html>`;
+}
