@@ -227,12 +227,25 @@ import { BRAND, PACKAGES, ROUTES, SERVICES, TESTIMONIALS } from '../data/koraput
         <div class="lg:col-span-5">
           <div class="relative rounded-2xl overflow-hidden border border-border-warm bg-ink shadow-xs aspect-[9/16] max-h-[480px] mx-auto">
             <video
+              id="guest-story-video"
               src="https://pub-e895fb7c56d84af694b6989b7bc27b3a.r2.dev/guest-story.mp4"
-              controls
+              autoplay
+              muted
+              loop
               playsinline
               preload="metadata"
-              class="w-full h-full object-cover block"
+              class="w-full h-full object-cover block cursor-pointer"
+              onclick="this.paused ? this.play() : this.pause()"
             ></video>
+            <button
+              type="button"
+              id="guest-story-mute-btn"
+              aria-label="Toggle sound"
+              onclick="const v=document.getElementById('guest-story-video');v.muted=!v.muted;this.textContent=v.muted?'Sound Off':'Sound On'"
+              class="absolute bottom-3 right-3 px-3 py-1.5 rounded-full bg-ink/75 backdrop-blur-sm text-white text-[11px] font-semibold hover:bg-ink transition-colors cursor-pointer"
+            >
+              Sound Off
+            </button>
           </div>
           <p class="mt-2.5 text-xs text-ink-muted text-center">
             Guest reel from{' '}
