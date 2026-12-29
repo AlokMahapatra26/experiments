@@ -31,7 +31,8 @@ export const BRAND = {
   phoneHref: 'tel:+917815047203',
   whatsappNumber: '917815047203',
   location: 'Koraput, Odisha',
-  instagramHandle: '@koraput.trails',
+  instagramHandle: '@koraput_scootyride',
+  instagramUrl: 'https://www.instagram.com/koraput_scootyride/',
 };
 
 const STOP_PHOTOS = {
