@@ -207,6 +207,10 @@ const SPOTS = [
     transform: scale(1.1);
     box-shadow: 0 0 0 6px rgba(180, 83, 9, 0.22), 0 4px 10px rgba(0, 0, 0, 0.28);
   }
+
+  #koraput-leaflet-map .leaflet-tile-pane {
+    filter: saturate(0.88) contrast(0.98);
+  }
 </style>
 
 <script define:vars={{ SPOTS }}>
@@ -241,8 +245,8 @@ const SPOTS = [
 
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 18,
     }).addTo(map);
 
