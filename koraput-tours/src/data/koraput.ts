@@ -35,6 +35,15 @@ export const BRAND = {
   instagramUrl: 'https://www.instagram.com/koraput_scootyride/',
 };
 
+export const INSTAGRAM_EMBEDS = [
+  {
+    id: 'DdEvVNKP4vn',
+    url: 'https://www.instagram.com/p/DdEvVNKP4vn/',
+    embedUrl: 'https://www.instagram.com/p/DdEvVNKP4vn/embed/',
+    title: 'Guest story from @koraput_scootyride',
+  },
+];
+
 const STOP_PHOTOS = {
   pickup: 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=500&q=80',
   deomali: '/images/koraput-hills.jpg',
