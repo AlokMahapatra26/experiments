@@ -53,10 +53,13 @@ venv/
 *.keystore
 local.properties
 
-# Databases / Temp
+# Databases / Temp / Media
 *.sqlite
 *.db
 *.db-wal
 *.db-shm
+*.mp4
+*.mov
+koraput-tours/public/videos/
 tmp/
 
