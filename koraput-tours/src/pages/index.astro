@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import KoraputTrailMap from '../components/KoraputTrailMap.astro';
-import { BRAND, PACKAGES, ROUTES, SERVICES, TESTIMONIALS } from '../data/koraput';
+import { BRAND, PACKAGES, ROUTES, SERVICES } from '../data/koraput';
 ---
 
 <BaseLayout>
@@ -229,72 +229,58 @@ import { BRAND, PACKAGES, ROUTES, SERVICES, TESTIMONIALS } from '../data/koraput
         </a>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div class="lg:col-span-7 flex sm:grid sm:grid-cols-3 gap-3.5 overflow-x-auto pb-2 sm:pb-0">
-          {[
-            {
-              id: 'guest-story-1',
-              src: 'https://pub-e895fb7c56d84af694b6989b7bc27b3a.r2.dev/guest-story.mp4',
-              igUrl: 'https://www.instagram.com/p/DdEvVNKP4vn/',
-            },
-            {
-              id: 'guest-story-2',
-              src: 'https://pub-e895fb7c56d84af694b6989b7bc27b3a.r2.dev/guest-story-2.mp4',
-              igUrl: 'https://www.instagram.com/p/DeEBwIHuHFD/',
-            },
-            {
-              id: 'guest-story-3',
-              src: 'https://pub-e895fb7c56d84af694b6989b7bc27b3a.r2.dev/guest-story-3.mp4',
-              igUrl: 'https://www.instagram.com/p/DeG77y9PWfp/',
-            },
-          ].map((reel) => (
-            <div class="w-[62%] sm:w-auto shrink-0">
-              <div class="relative rounded-2xl overflow-hidden border border-border-warm bg-ink shadow-xs aspect-[9/16]">
-                <video
-                  id={reel.id}
-                  src={reel.src}
-                  autoplay
-                  muted
-                  loop
-                  playsinline
-                  preload="metadata"
-                  class="w-full h-full object-cover block cursor-pointer"
-                  onclick="this.paused ? this.play() : this.pause()"
-                ></video>
-                <button
-                  type="button"
-                  aria-label="Toggle sound"
-                  onclick={`const v=document.getElementById('${reel.id}');v.muted=!v.muted;this.textContent=v.muted?'Sound Off':'Sound On'`}
-                  class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-ink/75 backdrop-blur-sm text-white text-[11px] font-semibold hover:bg-ink transition-colors cursor-pointer"
-                >
-                  Sound Off
-                </button>
-              </div>
-              <p class="mt-2 text-xs text-ink-muted text-center">
-                <a
-                  href={reel.igUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="underline hover:text-ink"
-                >
-                  {BRAND.instagramHandle} ↗
-                </a>
-              </p>
+      <div class="flex sm:grid sm:grid-cols-3 gap-5 overflow-x-auto pb-2 sm:pb-0">
+        {[
+          {
+            id: 'guest-story-1',
+            src: 'https://pub-e895fb7c56d84af694b6989b7bc27b3a.r2.dev/guest-story.mp4',
+            igUrl: 'https://www.instagram.com/p/DdEvVNKP4vn/',
+          },
+          {
+            id: 'guest-story-2',
+            src: 'https://pub-e895fb7c56d84af694b6989b7bc27b3a.r2.dev/guest-story-2.mp4',
+            igUrl: 'https://www.instagram.com/p/DeEBwIHuHFD/',
+          },
+          {
+            id: 'guest-story-3',
+            src: 'https://pub-e895fb7c56d84af694b6989b7bc27b3a.r2.dev/guest-story-3.mp4',
+            igUrl: 'https://www.instagram.com/p/DeG77y9PWfp/',
+          },
+        ].map((reel) => (
+          <div class="w-[70%] sm:w-auto shrink-0">
+            <div class="relative rounded-2xl overflow-hidden border border-border-warm bg-ink shadow-xs aspect-[9/16]">
+              <video
+                id={reel.id}
+                src={reel.src}
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                class="w-full h-full object-cover block cursor-pointer"
+                onclick="this.paused ? this.play() : this.pause()"
+              ></video>
+              <button
+                type="button"
+                aria-label="Toggle sound"
+                onclick={`const v=document.getElementById('${reel.id}');v.muted=!v.muted;this.textContent=v.muted?'Sound Off':'Sound On'`}
+                class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-ink/75 backdrop-blur-sm text-white text-xs font-semibold hover:bg-ink transition-colors cursor-pointer"
+              >
+                Sound Off
+              </button>
             </div>
-          ))}
-        </div>
-
-        <div class="lg:col-span-5 grid grid-cols-1 gap-4">
-          {TESTIMONIALS.map((t) => (
-            <blockquote class="p-6 rounded-2xl bg-sand border border-border-warm flex flex-col justify-between">
-              <p class="text-sm text-ink leading-relaxed mb-4">“{t.quote}”</p>
-              <footer class="pt-3 border-t border-border-warm flex items-center justify-between gap-2">
-                <span class="text-sm font-semibold text-ink">{t.author}</span>
-                <span class="text-xs text-ink-muted">{t.trip}</span>
-              </footer>
-            </blockquote>
-          ))}
-        </div>
+            <p class="mt-2.5 text-xs text-ink-muted text-center">
+              <a
+                href={reel.igUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="underline hover:text-ink"
+              >
+                {BRAND.instagramHandle} ↗
+              </a>
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   </section>
