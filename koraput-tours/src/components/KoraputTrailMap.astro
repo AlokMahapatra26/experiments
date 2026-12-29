@@ -3,88 +3,121 @@ const SPOTS = [
   {
     id: 'koraput',
     name: 'Koraput Town & Sabara Srikhetra',
-    query: 'Koraput, Odisha',
-    zoom: 11,
+    lat: 18.8135,
+    lng: 82.7123,
+    zoom: 12,
     tag: 'Base Camp · Tribal Museum',
     distance: '0 km · Hub',
     drive: 'Station Pickup & Homestay',
     description:
       'Starting point for pickups, homestays, Coffee Garden, Pine Forests, Sabara Srikhetra, and Koraput Tribal Museum.',
+    gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Koraput,+Odisha',
   },
   {
     id: 'deomali',
     name: 'Deomali, Talamali & Kaliamali',
-    query: 'Deomali Peak, Odisha',
-    zoom: 11,
+    lat: 18.6756,
+    lng: 82.9822,
+    zoom: 12,
     tag: 'Day 1 · Sunrise Peaks',
     distance: '45 km NE',
     drive: '~1 hr 20 min ride',
     description:
       'Day 1 highlights covering Deomali, Talamali, Kaliamali hilltops, and Koraput Coffee Garden.',
+    gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Deomali+Peak,+Odisha',
   },
   {
     id: 'duduma',
     name: 'Rani Duduma & Duduma',
-    query: 'Rani Duduma Waterfall, Koraput, Odisha',
-    zoom: 11,
+    lat: 18.5284,
+    lng: 82.4567,
+    zoom: 12,
     tag: 'Day 2 · Waterfalls & Temples',
     distance: '65 – 75 km SW',
     drive: '~1.5 – 2 hr ride',
     description:
       'Day 2 waterfalls alongside Hanuman Vatika, Sai Temple, and Kantabausani Temple.',
+    gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Duduma+Waterfall,+Odisha',
   },
   {
     id: 'gupteswar',
     name: 'Gupteshwar Temple',
-    query: 'Gupteswar Cave, Koraput, Odisha',
-    zoom: 11,
+    lat: 18.8165,
+    lng: 82.1642,
+    zoom: 12,
     tag: 'Day 2 / 3 · Sacred Caves',
     distance: '95 km W',
     drive: '~2 hr forest ride',
     description:
       'Sacred limestone cave shrine surrounded by dense forests along the Sabari river.',
+    gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Gupteswar+Cave,+Koraput,+Odisha',
   },
   {
     id: 'araku',
     name: 'Araku Valley & Borra Caves',
-    query: 'Araku Valley, Andhra Pradesh',
-    zoom: 11,
+    lat: 18.3273,
+    lng: 82.8775,
+    zoom: 12,
     tag: 'Day 3 · 4D/3N Circuit',
     distance: '115 km SE',
     drive: '~3 hr scenic drive',
     description:
       'Day 3 highlights on the 4-day circuit featuring Araku Valley views and Borra Caves.',
+    gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Araku+Valley,+Andhra+Pradesh',
   },
   {
     id: 'chitrakote',
     name: 'Tirathgarh & Chitrakote',
-    query: 'Chitrakote Waterfall, Chhattisgarh',
-    zoom: 11,
+    lat: 19.2055,
+    lng: 81.7016,
+    zoom: 12,
     tag: 'Day 4 · 4D/3N Circuit',
     distance: '150 km W',
     drive: '~3.5 hr drive',
     description:
       'Day 4 finale covering Tirathgarh Waterfall and Chitrakote Waterfall before station drop.',
+    gmapsUrl: 'https://www.google.com/maps/search/?api=1&query=Chitrakote+Waterfall,+Chhattisgarh',
   },
 ];
-
-const initialMapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(SPOTS[0].query)}&t=&z=${SPOTS[0].zoom}&ie=UTF8&iwloc=&output=embed`;
 ---
+
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  crossorigin=""
+/>
 
 <section id="map" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24">
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-    <!-- Left: Toned Google Maps Canvas -->
+    <!-- Left: Smooth Interactive Trail Map -->
     <div class="lg:col-span-7">
-      <div class="rounded-3xl overflow-hidden border border-border-warm/80 bg-sand-dark shadow-xs">
-        <iframe
-          id="gmap-iframe"
-          title="Google Map of Koraput, Odisha"
-          src={initialMapSrc}
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          class="w-full aspect-[4/3] lg:aspect-[1/1] border-0 block saturate-[0.88] contrast-[0.98]"
-          allowfullscreen
-        ></iframe>
+      <div class="relative rounded-3xl overflow-hidden border border-border-warm/80 bg-sand-dark shadow-xs">
+        <div
+          id="koraput-leaflet-map"
+          class="w-full aspect-[4/3] lg:aspect-[1/1] z-0"
+          aria-label="Interactive map of Koraput trail stops"
+        ></div>
+
+        <!-- Floating Active Stop Pill -->
+        <div class="absolute bottom-3 left-3 right-3 sm:right-auto z-[400] bg-white/95 backdrop-blur-md border border-border-warm rounded-2xl px-4 py-2.5 shadow-sm flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <p id="map-pill-tag" class="text-[11px] font-semibold uppercase tracking-wider text-terracotta">
+              {SPOTS[0].tag}
+            </p>
+            <p id="map-pill-name" class="text-sm font-semibold text-ink truncate">
+              {SPOTS[0].name}
+            </p>
+          </div>
+          <a
+            id="map-pill-gmaps"
+            href={SPOTS[0].gmapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="shrink-0 text-xs font-semibold text-ink bg-sand px-3 py-1.5 rounded-lg border border-border-warm hover:bg-sand-dark transition-colors"
+          >
+            Google Maps ↗
+          </a>
+        </div>
       </div>
     </div>
 
@@ -98,7 +131,7 @@ const initialMapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(SPOTS
           Tucked high in the Eastern Ghats
         </h2>
         <p class="text-sm sm:text-base text-ink-muted leading-relaxed">
-          Select a stop to explore distances and routes from Koraput Town.
+          Select a stop to smoothly fly across the trail and explore distances from Koraput Town.
         </p>
       </div>
 
@@ -152,50 +185,164 @@ const initialMapSrc = `https://maps.google.com/maps?q=${encodeURIComponent(SPOTS
   </div>
 </section>
 
-<script define:vars={{ SPOTS }}>
-  function initTrailMap() {
-    const buttons = document.querySelectorAll('[data-map-spot]');
-    const rows = document.querySelectorAll('[data-spot-row]');
-    const iframe = document.getElementById('gmap-iframe');
+<style>
+  .trail-pin {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 9999px;
+    background: #ffffff;
+    border: 3px solid #78716c;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    transition: transform 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+  }
 
-    buttons.forEach((btn) => {
+  .trail-pin.active {
+    width: 22px;
+    height: 22px;
+    background: #b45309;
+    border: 3px solid #ffffff;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 6px rgba(180, 83, 9, 0.22), 0 4px 10px rgba(0, 0, 0, 0.28);
+  }
+</style>
+
+<script define:vars={{ SPOTS }}>
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (window.__leafletLoading) return window.__leafletLoading;
+
+    window.__leafletLoading = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      script.async = true;
+      script.onload = () => resolve(window.L);
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+    return window.__leafletLoading;
+  }
+
+  async function initTrailMap() {
+    const mapEl = document.getElementById('koraput-leaflet-map');
+    if (!mapEl || mapEl.dataset.initialized === '1') return;
+    mapEl.dataset.initialized = '1';
+
+    const L = await loadLeaflet();
+
+    const map = L.map(mapEl, {
+      center: [SPOTS[0].lat, SPOTS[0].lng],
+      zoom: SPOTS[0].zoom,
+      zoomControl: false,
+      scrollWheelZoom: false,
+    });
+
+    L.control.zoom({ position: 'topright' }).addTo(map);
+
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      maxZoom: 18,
+    }).addTo(map);
+
+    // Draw dashed trail connecting all stops from Koraput hub
+    const hub = [SPOTS[0].lat, SPOTS[0].lng];
+    SPOTS.slice(1).forEach((s) => {
+      L.polyline([hub, [s.lat, s.lng]], {
+        color: '#b45309',
+        weight: 2,
+        opacity: 0.45,
+        dashArray: '6, 8',
+      }).addTo(map);
+    });
+
+    const markers = new Map();
+
+    function selectSpot(id, shouldFly = true) {
+      const spot = SPOTS.find((s) => s.id === id);
+      if (!spot) return;
+
+      // Update right-hand accordion
+      document.querySelectorAll('[data-spot-row]').forEach((row) => {
+        const isMatch = row.getAttribute('data-spot-row') === id;
+        const rowBtn = row.querySelector('[data-map-spot]');
+        const dot = row.querySelector('.spot-dot');
+        const title = row.querySelector('.spot-title');
+        const details = row.querySelector('.spot-details');
+
+        rowBtn?.setAttribute('aria-expanded', isMatch ? 'true' : 'false');
+        if (isMatch) {
+          dot?.classList.remove('bg-border-warm');
+          dot?.classList.add('bg-terracotta');
+          title?.classList.remove('text-ink-muted');
+          title?.classList.add('text-ink');
+          details?.classList.remove('hidden');
+          details?.classList.add('mt-2');
+        } else {
+          dot?.classList.add('bg-border-warm');
+          dot?.classList.remove('bg-terracotta');
+          title?.classList.add('text-ink-muted');
+          title?.classList.remove('text-ink');
+          details?.classList.add('hidden');
+          details?.classList.remove('mt-2');
+        }
+      });
+
+      // Update floating pill
+      const pillTag = document.getElementById('map-pill-tag');
+      const pillName = document.getElementById('map-pill-name');
+      const pillGmaps = document.getElementById('map-pill-gmaps');
+      if (pillTag) pillTag.textContent = spot.tag;
+      if (pillName) pillName.textContent = spot.name;
+      if (pillGmaps) pillGmaps.setAttribute('href', spot.gmapsUrl);
+
+      // Update marker icons
+      SPOTS.forEach((s) => {
+        const m = markers.get(s.id);
+        if (!m) return;
+        const isActive = s.id === id;
+        m.setIcon(
+          L.divIcon({
+            className: '',
+            html: `<div class="trail-pin ${isActive ? 'active' : ''}"></div>`,
+            iconSize: isActive ? [22, 22] : [16, 16],
+            iconAnchor: isActive ? [11, 11] : [8, 8],
+          })
+        );
+        if (isActive) m.setZIndexOffset(500);
+        else m.setZIndexOffset(0);
+      });
+
+      if (shouldFly) {
+        map.flyTo([spot.lat, spot.lng], spot.zoom, {
+          duration: 1.4,
+          easeLinearity: 0.25,
+        });
+      }
+    }
+
+    SPOTS.forEach((spot, idx) => {
+      const isFirst = idx === 0;
+      const marker = L.marker([spot.lat, spot.lng], {
+        icon: L.divIcon({
+          className: '',
+          html: `<div class="trail-pin ${isFirst ? 'active' : ''}"></div>`,
+          iconSize: isFirst ? [22, 22] : [16, 16],
+          iconAnchor: isFirst ? [11, 11] : [8, 8],
+        }),
+      })
+        .addTo(map)
+        .on('click', () => selectSpot(spot.id, true));
+
+      marker.bindTooltip(spot.name, { direction: 'top', offset: [0, -10] });
+      markers.set(spot.id, marker);
+    });
+
+    document.querySelectorAll('[data-map-spot]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('data-map-spot');
-        const spot = SPOTS.find((s) => s.id === id);
-        if (!spot) return;
-
-        rows.forEach((row) => {
-          const isMatch = row.getAttribute('data-spot-row') === id;
-          const rowBtn = row.querySelector('[data-map-spot]');
-          const dot = row.querySelector('.spot-dot');
-          const title = row.querySelector('.spot-title');
-          const details = row.querySelector('.spot-details');
-
-          rowBtn?.setAttribute('aria-expanded', isMatch ? 'true' : 'false');
-
-          if (isMatch) {
-            dot?.classList.remove('bg-border-warm');
-            dot?.classList.add('bg-terracotta');
-            title?.classList.remove('text-ink-muted');
-            title?.classList.add('text-ink');
-            details?.classList.remove('hidden');
-            details?.classList.add('mt-2');
-          } else {
-            dot?.classList.add('bg-border-warm');
-            dot?.classList.remove('bg-terracotta');
-            title?.classList.add('text-ink-muted');
-            title?.classList.remove('text-ink');
-            details?.classList.add('hidden');
-            details?.classList.remove('mt-2');
-          }
-        });
-
-        if (iframe) {
-          iframe.setAttribute(
-            'src',
-            `https://maps.google.com/maps?q=${encodeURIComponent(spot.query)}&t=&z=${spot.zoom}&ie=UTF8&iwloc=&output=embed`
-          );
-        }
+        if (id) selectSpot(id, true);
       });
     });
   }
