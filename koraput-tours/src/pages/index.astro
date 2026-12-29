@@ -5,14 +5,20 @@ import { BRAND, PACKAGES, ROUTES, SERVICES, TESTIMONIALS } from '../data/koraput
 ---
 
 <BaseLayout>
-  <!-- Full-Bleed Centered Hero with Smooth Fade -->
+  <!-- Full-Bleed Centered Hero with Cinematic Deomali Video -->
   <section class="relative w-full overflow-hidden">
-    <!-- Full-section background image -->
-    <img
-      src="/images/koraput-hills.jpg"
-      alt="Green mountain ridges and blue skies of Koraput, Odisha"
+    <!-- Full-section background video (with instant poster fallback) -->
+    <video
+      src="https://pub-e895fb7c56d84af694b6989b7bc27b3a.r2.dev/deomali-intro.mp4"
+      poster="/images/koraput-hills.jpg"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      aria-label="Cinematic aerial view of Deomali and Koraput hills"
       class="absolute inset-0 w-full h-full object-cover object-[50%_58%]"
-    />
+    ></video>
 
     <!-- Soft centered fade into warm sand background -->
     <div
