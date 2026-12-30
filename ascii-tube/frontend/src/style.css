@@ -1,0 +1,612 @@
+:root {
+  color-scheme: dark;
+  --chassis-top: #262b33;
+  --chassis-mid: #1d2229;
+  --chassis-bot: #15191f;
+  --bezel-outer: #101318;
+  --screen-bg: #05080b;
+  --well-bg: #0c0f14;
+  --text: #e8edf2;
+  --muted: #8f99a6;
+  --accent: #22c55e;
+  --accent-dark: #15803d;
+  --danger: #ef4444;
+  --highlight: rgba(255, 255, 255, 0.1);
+  --shadow-deep: rgba(0, 0, 0, 0.72);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  background: var(--chassis-bot);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.008) 0px,
+      rgba(255, 255, 255, 0.008) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(180deg, var(--chassis-top) 0%, var(--chassis-mid) 50%, var(--chassis-bot) 100%);
+  padding: 10px;
+  gap: 10px;
+}
+
+/* Top Hardware Deck */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #2b313a 0%, #1f242c 100%);
+  border: 1px solid #10141a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+    0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 14px;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+  color: #dce3ec;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.brand-badge {
+  background: linear-gradient(180deg, #0b1116 0%, #111820 100%);
+  color: var(--accent);
+  border: 1px solid #090d11;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 5px;
+  text-shadow: 0 0 8px rgba(34, 197, 94, 0.45);
+}
+
+.url-form {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Recessed Input Well */
+.url-input {
+  flex: 1;
+  background: linear-gradient(180deg, #090c10 0%, #10151c 100%);
+  color: var(--text);
+  border: 1px solid #070a0d;
+  border-radius: 7px;
+  padding: 8px 12px;
+  font-size: 13px;
+  outline: none;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.85),
+    inset 0 1px 1px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 255, 255, 0.09);
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+
+.url-input::placeholder {
+  color: #5c6673;
+}
+
+.url-input:focus {
+  border-color: rgba(34, 197, 94, 0.55);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.9),
+    0 0 0 2px rgba(34, 197, 94, 0.18),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Tactile 3D Keycap Buttons */
+.btn {
+  position: relative;
+  background: linear-gradient(180deg, #34d369 0%, #22c55e 45%, #16a34a 100%);
+  color: #03220f;
+  border: 1px solid #126b32;
+  border-radius: 7px;
+  padding: 8px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 3px 0 #0f5c2b,
+    0 4px 8px rgba(0, 0, 0, 0.55);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.35),
+    0 1px 0 #0f5c2b,
+    0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: linear-gradient(180deg, #363e4a 0%, #262c35 55%, #1d2229 100%);
+  color: #dde4ed;
+  border: 1px solid #11151b;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 3px 0 #101419,
+    0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+.btn-secondary:active:not(:disabled) {
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.6),
+    0 1px 0 #101419,
+    0 2px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* Recessed LED Status Pill */
+.dep-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #080b0e 0%, #10151b 100%);
+  border: 1px solid #06080a;
+  color: var(--muted);
+  white-space: nowrap;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.dep-pill::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
+}
+
+.dep-pill.ok {
+  color: #86efac;
+}
+
+.dep-pill.ok::before {
+  background: #22c55e;
+  box-shadow:
+    0 0 8px #22c55e,
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+.dep-pill.err {
+  color: #fca5a5;
+}
+
+.dep-pill.err::before {
+  background: #ef4444;
+  box-shadow:
+    0 0 8px #ef4444,
+    inset 0 1px 1px rgba(255, 255, 255, 0.6);
+}
+
+/* Recessed CRT / OLED Monitor Bezel */
+.stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 45%, #0c1218 0%, #040608 85%);
+  border-radius: 12px;
+  border: 2px solid #0a0d11;
+  box-shadow:
+    inset 0 8px 28px rgba(0, 0, 0, 0.95),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 0 rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  padding: 12px;
+}
+
+/* Subtle glass reflection sheen over the CRT/OLED screen */
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(255, 255, 255, 0.01) 28%,
+    transparent 52%
+  );
+  pointer-events: none;
+  z-index: 6;
+}
+
+.stage.drag-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -10px;
+}
+
+#ascii-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  border-radius: 4px;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+  text-align: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.placeholder pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--accent);
+  text-shadow: 0 0 12px rgba(34, 197, 94, 0.45);
+}
+
+.placeholder p {
+  font-size: 13px;
+  max-width: 460px;
+  color: #7d8896;
+}
+
+.overlay-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(5, 8, 11, 0.88);
+  backdrop-filter: blur(4px);
+  z-index: 10;
+}
+
+.overlay-status.hidden {
+  display: none;
+}
+
+.progress-track {
+  width: 340px;
+  height: 12px;
+  background: linear-gradient(180deg, #070a0d 0%, #10151c 100%);
+  border: 1px solid #050709;
+  border-radius: 999px;
+  padding: 2px;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4ade80 0%, #22c55e 60%, #16a34a 100%);
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.6);
+  transition: width 0.2s ease;
+}
+
+.status-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  color: #d1fae5;
+  text-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+}
+
+.error-banner {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #7f1d1d 0%, #5c1313 100%);
+  border: 1px solid #ef4444;
+  color: #fee2e2;
+  padding: 8px 14px;
+  border-radius: 7px;
+  font-size: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 6px 16px rgba(0, 0, 0, 0.65);
+  z-index: 20;
+  max-width: 80%;
+}
+
+.error-banner.hidden {
+  display: none;
+}
+
+/* Original PiP Monitor */
+#source-video,
+#source-img {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 220px;
+  border-radius: 8px;
+  border: 3px solid #1e242d;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.85),
+    0 0 0 1px #080b0e;
+  z-index: 5;
+}
+
+#source-video.hidden-pip,
+#source-img.hidden-pip {
+  position: fixed;
+  left: -9999px;
+  top: -9999px;
+  width: 320px;
+  height: 180px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Bottom Tactile Control Console */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #272d36 0%, #1b2027 100%);
+  border: 1px solid #10141a;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55),
+    0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.transport-row,
+.ascii-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ascii-row {
+  padding-top: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.video-title {
+  font-size: 12px;
+  color: #a4b0be;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #0b0e13 0%, #11161d 100%);
+  border: 1px solid #07090c;
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.seek-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.seek-slider {
+  flex: 1;
+}
+
+/* Recessed LCD Time & Value Readouts */
+.time-label,
+.val-badge {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: #86efac;
+  background: linear-gradient(180deg, #070a0d 0%, #0e1319 100%);
+  border: 1px solid #050709;
+  border-radius: 5px;
+  padding: 4px 8px;
+  text-shadow: 0 0 6px rgba(34, 197, 94, 0.35);
+  box-shadow:
+    inset 0 1px 3px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.time-label {
+  min-width: 102px;
+  text-align: center;
+}
+
+.val-badge {
+  min-width: 38px;
+  text-align: center;
+}
+
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9aa5b4;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.7);
+}
+
+/* Recessed Selector Well */
+.control-group select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: #21262e;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa5b4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"),
+    linear-gradient(180deg, #2e3540 0%, #1f242c 100%);
+  background-repeat: no-repeat, no-repeat;
+  background-position: right 8px center, 0 0;
+  background-size: 12px 12px, 100% 100%;
+  color: var(--text);
+  border: 1px solid #0f1318;
+  border-radius: 6px;
+  padding: 5px 26px 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.control-group select option {
+  background-color: #1b2027;
+  color: #e8edf2;
+}
+
+/* Hardware Fader Sliders */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  height: 22px;
+}
+
+.control-group input[type="range"] {
+  width: 92px;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #07090c 0%, #12171e 100%);
+  border: 1px solid #050709;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 20px;
+  margin-top: -7px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #626c7a 0%, #3a424e 48%, #272d36 100%);
+  border: 1px solid #101419;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+    0 2px 5px rgba(0, 0, 0, 0.75);
+}
+
+input[type="range"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Tactile Toggle Switch for Checkboxes */
+.control-group input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #070a0d 0%, #12171e 100%);
+  border: 1px solid #050709;
+  position: relative;
+  cursor: pointer;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: background 0.15s;
+}
+
+.control-group input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #748091 0%, #3f4754 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 1px 3px rgba(0, 0, 0, 0.7);
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.control-group input[type="checkbox"]:checked {
+  background: linear-gradient(180deg, #14532d 0%, #166534 100%);
+}
+
+.control-group input[type="checkbox"]:checked::after {
+  transform: translateX(16px);
+  background: linear-gradient(180deg, #86efac 0%, #22c55e 100%);
+  box-shadow:
+    0 0 8px rgba(34, 197, 94, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}

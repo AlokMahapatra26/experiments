@@ -19,6 +19,8 @@ wrangler.*.jsonc
 node_modules/
 dist/
 build/
+!ascii-tube/build/
+ascii-tube/build/bin/
 .svelte-kit/
 .astro/
 .output/
