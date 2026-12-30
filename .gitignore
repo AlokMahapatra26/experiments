@@ -21,6 +21,8 @@ dist/
 build/
 !ascii-tube/build/
 ascii-tube/build/bin/
+!cozy-tube/build/
+cozy-tube/build/bin/
 .svelte-kit/
 .astro/
 .output/
