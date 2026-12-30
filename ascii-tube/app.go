@@ -3,6 +3,8 @@ package main
 import (
 	"bufio"
 	"context"
+	"crypto/sha1"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -52,13 +54,15 @@ type App struct {
 
 	mu         sync.Mutex
 	loadCancel context.CancelFunc
+	localFiles map[string]string
 }
 
 // NewApp creates a new App application struct
 func NewApp() *App {
 	cacheDir := filepath.Join(os.TempDir(), "ascii-tube-cache")
 	return &App{
-		cacheDir: cacheDir,
+		cacheDir:   cacheDir,
+		localFiles: make(map[string]string),
 	}
 }
 
@@ -120,6 +124,40 @@ func (a *App) startMediaServer() {
 
 		w.Header().Set("Content-Type", "video/mp4")
 		http.ServeContent(w, r, name, stat.ModTime(), f)
+	})
+
+	mux.HandleFunc("/local/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Range")
+		if r.Method == http.MethodOptions {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+
+		id := strings.TrimPrefix(r.URL.Path, "/local/")
+		a.mu.Lock()
+		fullPath, ok := a.localFiles[id]
+		a.mu.Unlock()
+		if !ok || fullPath == "" {
+			http.NotFound(w, r)
+			return
+		}
+
+		f, err := os.Open(fullPath)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		defer f.Close()
+
+		stat, err := f.Stat()
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+
+		http.ServeContent(w, r, filepath.Base(fullPath), stat.ModTime(), f)
 	})
 
 	a.server = &http.Server{Handler: mux}
@@ -326,6 +364,113 @@ func (a *App) LoadVideo(rawURL string) (*VideoInfo, error) {
 		Title:     meta.Title,
 		Uploader:  meta.Uploader,
 		Duration:  meta.Duration,
+		StreamURL: streamURL,
+	}, nil
+}
+
+// PickLocalVideo opens a native file dialog to select a local video file and prepares it for playback.
+func (a *App) PickLocalVideo() (*VideoInfo, error) {
+	if a.serverAddr == "" {
+		return nil, errors.New("local media server is not running")
+	}
+
+	selectedPath, err := runtime.OpenFileDialog(a.ctx, runtime.OpenDialogOptions{
+		Title: "Select a Video",
+		Filters: []runtime.FileFilter{
+			{
+				DisplayName: "Video Files (*.mp4, *.mkv, *.mov, *.avi, *.webm, *.m4v)",
+				Pattern:     "*.mp4;*.mkv;*.mov;*.avi;*.webm;*.m4v",
+			},
+			{
+				DisplayName: "All Files (*.*)",
+				Pattern:     "*.*",
+			},
+		},
+	})
+	if err != nil {
+		return nil, err
+	}
+	if selectedPath == "" {
+		return nil, nil
+	}
+
+	stat, err := os.Stat(selectedPath)
+	if err != nil {
+		return nil, errors.New("could not open the selected video file")
+	}
+
+	sum := sha1.Sum([]byte(fmt.Sprintf("%s|%d|%d", selectedPath, stat.Size(), stat.ModTime().UnixNano())))
+	id := hex.EncodeToString(sum[:8])
+	title := filepath.Base(selectedPath)
+
+	a.mu.Lock()
+	if a.loadCancel != nil {
+		a.loadCancel()
+	}
+	ctx, cancel := context.WithCancel(a.ctx)
+	a.loadCancel = cancel
+	a.mu.Unlock()
+	defer func() {
+		a.mu.Lock()
+		a.loadCancel = nil
+		a.mu.Unlock()
+	}()
+
+	ext := strings.ToLower(filepath.Ext(selectedPath))
+	if (ext == ".mp4" || ext == ".m4v") && isH264MP4(ctx, selectedPath) {
+		a.mu.Lock()
+		a.localFiles[id] = selectedPath
+		a.mu.Unlock()
+		return &VideoInfo{
+			ID:        id,
+			Title:     title,
+			StreamURL: fmt.Sprintf("http://%s/local/%s", a.serverAddr, id),
+		}, nil
+	}
+
+	cacheID := "local_" + id
+	finalPath := filepath.Join(a.cacheDir, cacheID+".mp4")
+	streamURL := fmt.Sprintf("http://%s/video/%s.mp4", a.serverAddr, cacheID)
+
+	if info, err := os.Stat(finalPath); err == nil && info.Size() > 0 {
+		return &VideoInfo{
+			ID:        cacheID,
+			Title:     title,
+			StreamURL: streamURL,
+		}, nil
+	}
+
+	a.emitStatus("transcode", 40, "Preparing video for playback...")
+	transcodedPath := filepath.Join(a.cacheDir, cacheID+".transcoded.mp4")
+	_ = os.Remove(transcodedPath)
+
+	ffCmd := exec.CommandContext(ctx, "ffmpeg",
+		"-y",
+		"-i", selectedPath,
+		"-c:v", "libx264",
+		"-preset", "veryfast",
+		"-crf", "24",
+		"-pix_fmt", "yuv420p",
+		"-c:a", "aac",
+		"-b:a", "128k",
+		"-movflags", "+faststart",
+		transcodedPath,
+	)
+	if _, err := ffCmd.CombinedOutput(); err != nil {
+		_ = os.Remove(transcodedPath)
+		if ctx.Err() != nil {
+			return nil, errors.New("cancelled")
+		}
+		return nil, errors.New("could not prepare this video for playback")
+	}
+	if err := os.Rename(transcodedPath, finalPath); err != nil {
+		return nil, err
+	}
+
+	a.emitStatus("ready", 100, "Ready")
+	return &VideoInfo{
+		ID:        cacheID,
+		Title:     title,
 		StreamURL: streamURL,
 	}, nil
 }

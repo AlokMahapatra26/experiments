@@ -26,6 +26,6 @@ To load YouTube links, `yt-dlp` and `ffmpeg` must be installed on your system:
 
 ## Features
 - **YouTube Video Playback:** Paste a link to watch the complete video in ASCII with synced audio, play/pause, seek bar, and volume controls.
-- **Photo Support:** Click **Open Photo** or drag & drop any image onto the screen.
+- **Local Video & Photo Support:** Click **Open Video** or **Open Photo**, or drag & drop any video or image file onto the screen.
 - **Visual Styles:** Matrix Green, Classic White, or Full Color.
 - **Customization:** Classic / Fine / Blocks (`░▒▓█`) character sets, Detail slider, Contrast slider, Invert toggle, and Show Original PiP preview.

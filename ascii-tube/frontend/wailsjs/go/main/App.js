@@ -13,3 +13,7 @@ export function CheckDependencies() {
 export function LoadVideo(arg1) {
   return window['go']['main']['App']['LoadVideo'](arg1);
 }
+
+export function PickLocalVideo() {
+  return window['go']['main']['App']['PickLocalVideo']();
+}

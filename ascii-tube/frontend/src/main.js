@@ -1,5 +1,5 @@
 import './style.css';
-import { CheckDependencies, LoadVideo, CancelLoad } from '../wailsjs/go/main/App';
+import { CheckDependencies, LoadVideo, PickLocalVideo, CancelLoad } from '../wailsjs/go/main/App';
 import { EventsOn } from '../wailsjs/runtime/runtime';
 
 const CHARSETS = {
@@ -24,6 +24,7 @@ appEl.innerHTML = `
           autocomplete="off"
         />
         <button id="load-btn" class="btn" type="submit">Load Video</button>
+        <button id="local-video-btn" class="btn btn-secondary" type="button">Open Video</button>
         <input id="photo-input" type="file" accept="image/*" hidden />
         <button id="photo-btn" class="btn btn-secondary" type="button">Open Photo</button>
       </form>
@@ -40,7 +41,7 @@ appEl.innerHTML = `
  / __ | \\__ \\/ /___/ /_/ /     / / / // // _ \\/ -_)
 /_/ |_|/___/\\___/___/___/     /_/  \\_,_//_.__/\\__/
         </pre>
-        <p>Paste any YouTube URL above, click <strong>Open Photo</strong>, or drag &amp; drop an image here to view it in ASCII.</p>
+        <p>Paste a YouTube link above, click <strong>Open Video</strong> or <strong>Open Photo</strong>, or drag &amp; drop a file here to view it in ASCII.</p>
       </div>
 
       <div id="overlay-status" class="overlay-status hidden">
@@ -132,6 +133,7 @@ const cancelBtn = document.getElementById('cancel-btn');
 const errorBanner = document.getElementById('error-banner');
 const video = document.getElementById('source-video');
 const sourceImg = document.getElementById('source-img');
+const localVideoBtn = document.getElementById('local-video-btn');
 const photoInput = document.getElementById('photo-input');
 const photoBtn = document.getElementById('photo-btn');
 
@@ -160,6 +162,7 @@ let isSeeking = false;
 let rafId = null;
 let activeSource = null; // 'video' | 'image' | null
 let currentImageURL = null;
+let currentVideoURL = null;
 
 video.volume = parseFloat(volumeSlider.value);
 
@@ -200,6 +203,48 @@ function formatTime(sec) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+async function playVideoSource(streamUrl, title, fallbackDuration = 100, isObjectURL = false) {
+  if (currentVideoURL && currentVideoURL !== streamUrl) {
+    URL.revokeObjectURL(currentVideoURL);
+    currentVideoURL = null;
+  }
+  if (isObjectURL) {
+    currentVideoURL = streamUrl;
+  }
+
+  videoTitle.textContent = title || 'Video';
+  videoTitle.title = title || 'Video';
+  placeholder.style.display = 'none';
+
+  video.src = streamUrl;
+  video.load();
+
+  await new Promise((resolve, reject) => {
+    const onCanPlay = () => {
+      cleanup();
+      resolve();
+    };
+    const onError = () => {
+      cleanup();
+      reject(new Error('Failed to load video stream in player'));
+    };
+    const cleanup = () => {
+      video.removeEventListener('canplay', onCanPlay);
+      video.removeEventListener('error', onError);
+    };
+    video.addEventListener('canplay', onCanPlay);
+    video.addEventListener('error', onError);
+  });
+
+  activeSource = 'video';
+  updatePipVisibility();
+  playBtn.disabled = false;
+  seekSlider.disabled = false;
+  seekSlider.max = video.duration || fallbackDuration || 100;
+  await video.play();
+  startRenderLoop();
+}
+
 urlForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (isLoading) return;
@@ -210,43 +255,14 @@ urlForm.addEventListener('submit', async (e) => {
   hideError();
   isLoading = true;
   loadBtn.disabled = true;
+  localVideoBtn.disabled = true;
   overlayStatus.classList.remove('hidden');
   progressFill.style.width = '5%';
   statusText.textContent = 'Preparing video...';
 
   try {
     const info = await LoadVideo(url);
-    videoTitle.textContent = info.title || info.id;
-    videoTitle.title = info.title || info.id;
-    placeholder.style.display = 'none';
-
-    video.src = info.streamUrl;
-    video.load();
-
-    await new Promise((resolve, reject) => {
-      const onCanPlay = () => {
-        cleanup();
-        resolve();
-      };
-      const onError = () => {
-        cleanup();
-        reject(new Error('Failed to load video stream in player'));
-      };
-      const cleanup = () => {
-        video.removeEventListener('canplay', onCanPlay);
-        video.removeEventListener('error', onError);
-      };
-      video.addEventListener('canplay', onCanPlay);
-      video.addEventListener('error', onError);
-    });
-
-    activeSource = 'video';
-    updatePipVisibility();
-    playBtn.disabled = false;
-    seekSlider.disabled = false;
-    seekSlider.max = video.duration || info.duration || 100;
-    await video.play();
-    startRenderLoop();
+    await playVideoSource(info.streamUrl, info.title || info.id, info.duration);
   } catch (err) {
     const msg = typeof err === 'string' ? err : err?.message || 'Failed to load video';
     if (msg !== 'cancelled') {
@@ -255,6 +271,35 @@ urlForm.addEventListener('submit', async (e) => {
   } finally {
     isLoading = false;
     loadBtn.disabled = false;
+    localVideoBtn.disabled = false;
+    overlayStatus.classList.add('hidden');
+  }
+});
+
+localVideoBtn.addEventListener('click', async () => {
+  if (isLoading) return;
+
+  hideError();
+  isLoading = true;
+  loadBtn.disabled = true;
+  localVideoBtn.disabled = true;
+  overlayStatus.classList.remove('hidden');
+  progressFill.style.width = '20%';
+  statusText.textContent = 'Opening video...';
+
+  try {
+    const info = await PickLocalVideo();
+    if (!info) return;
+    await playVideoSource(info.streamUrl, info.title, info.duration);
+  } catch (err) {
+    const msg = typeof err === 'string' ? err : err?.message || 'Could not open video';
+    if (msg !== 'cancelled') {
+      showError(msg);
+    }
+  } finally {
+    isLoading = false;
+    loadBtn.disabled = false;
+    localVideoBtn.disabled = false;
     overlayStatus.classList.add('hidden');
   }
 });
@@ -263,6 +308,7 @@ cancelBtn.addEventListener('click', () => {
   CancelLoad();
   isLoading = false;
   loadBtn.disabled = false;
+  localVideoBtn.disabled = false;
   overlayStatus.classList.add('hidden');
 });
 
@@ -338,12 +384,21 @@ stage.addEventListener('dragleave', () => {
   stage.classList.remove('drag-over');
 });
 
-stage.addEventListener('drop', (e) => {
+stage.addEventListener('drop', async (e) => {
   e.preventDefault();
   stage.classList.remove('drag-over');
   const file = e.dataTransfer?.files?.[0];
-  if (file && file.type.startsWith('image/')) {
+  if (!file) return;
+  if (file.type.startsWith('image/')) {
     loadPhotoFile(file);
+  } else if (file.type.startsWith('video/')) {
+    hideError();
+    try {
+      const objUrl = URL.createObjectURL(file);
+      await playVideoSource(objUrl, file.name, 100, true);
+    } catch (err) {
+      showError(err?.message || 'Could not play that video file.');
+    }
   }
 });
 

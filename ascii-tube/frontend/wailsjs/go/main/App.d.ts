@@ -7,3 +7,5 @@ export function CancelLoad():Promise<void>;
 export function CheckDependencies():Promise<main.DepStatus>;
 
 export function LoadVideo(arg1:string):Promise<main.VideoInfo>;
+
+export function PickLocalVideo():Promise<main.VideoInfo>;
