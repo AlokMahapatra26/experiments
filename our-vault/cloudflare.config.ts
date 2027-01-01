@@ -25,7 +25,7 @@ export default defineConfig({
 			PARTNER_B_PASS: bindings.secret(),
 			DB: bindings.d1({
 				name: "our-vault-db",
-				id: "00000000-0000-0000-0000-000000000000",
+				id: "67e01642-f6b2-4801-8abc-b35d817edeab",
 			}),
 			BUCKET: bindings.r2({
 				name: "our-vault-videos",
